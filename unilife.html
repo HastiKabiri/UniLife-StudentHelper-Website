@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uni Life - Student Workspace Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <button id="menu-toggle" class="hamburger-btn">☰</button>
+    <div class="desktop-layout">
+        
+        <aside class="sidebar-panel" id="global-sidebar" style="display:none;">
+            <div class="sidebar-header">
+                <span class="brand-logo"> </span>
+                <span class="brand-title">Uni Life</span>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="sidebar-item" data-target="view-habits">🗓️ Habit Matrix</li>
+                <li class="sidebar-item" data-target="view-focus">⏱️ Focus Tracker</li>
+                <li class="sidebar-item" data-target="view-todo">✅ Task Registry</li>
+                <li class="sidebar-item" data-target="view-notes">📝 Archive Vault</li>
+            </ul>
+
+            <div class="sidebar-divider"></div>
+
+            <ul class="sidebar-menu secondary-menu">
+               <li class="sidebar-item active" data-target="view-profile">👤 Profile</li>
+                <li class="sidebar-item" data-target="view-customization">🎨 Customization</li>
+                <li class="sidebar-item" data-target="view-faq">❓ Help & FAQ</li>
+                <li class="sidebar-item" data-target="view-bug-report">🐛 Report a Bug</li>
+                <li class="sidebar-item" data-target="view-feature-request">💡 Feature Request</li>
+                <li class="sidebar-item" data-target="view-about">ℹ️ About Us</li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <p>Uni Life Dashboard v1.0</p>
+                <p>© 2026 Hasti Kabiri</p>
+            </div>
+        </aside>
+
+        <main class="main-workspace">
+
+            <section class="app-view" id="view-welcome">
+                <div class="onboarding-card">
+                    <div class="cozy-art-container pink-accent-art">
+                      <img src="Original Assests/main logo.png" alt="" id="main-logo" class="main-logo"> 
+                    </div>
+                    <h1 class="welcome-title">Welcome to Uni Life</h1>
+                    <p class="welcome-subtitle">Hi There! As a student myself, I've been struggling to be more productive and do assignments on time! So I made this app for students like me to help them stay organized. Let's start! (&gt;__&lt;)</p>
+                    <div class="auth-buttons">
+                        <button class="btn btn-pink" data-target="view-auth">New here</button>
+                        <button class="btn btn-secondary" data-target="view-auth">I have been here before</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="app-view" id="view-auth">
+                <div class="onboarding-card">
+                    <div class="cozy-art-container pink-accent-art">
+                        <img src="Original Assests/login.png" alt=""  class="loginlogo"> 
+                    </div>
+                    <h2>Welcome back to UniLife!</h2>
+                    <p style="color:var(--text-muted); margin-bottom:30px; font-size:14px;">Thanks for choosing us again! Sign up to sync your progress across all devices.</p>
+                    
+                    <div class="input-group">
+                        <label>Email</label>
+                        <input type="email" class="input-field" id="auth-email" placeholder="Hastikabiri9339@gmail.com" title="Email">
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="password" class="input-field" id="auth-pass" placeholder="••••••••" title="Password">
+                    </div>
+                    
+                    <div class="auth-buttons">
+                        <button class="btn btn-pink" id="auth-submit-btn">Sign up / Log in</button>
+                        <button class="btn btn-secondary social-btn">🌐 Login with Google</button>
+                        <button class="btn btn-secondary social-btn">📘 Login in with Facebook</button>
+                        <button class="btn btn-secondary social-btn">🍏 Login in with Apple</button>
+                        <button class="btn btn-link-flat" data-target="view-habits">I'm new here / Continue as Guest</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="app-view" id="view-habits">
+                <div class="view-header">
+                    <div>
+                        <h2 class="page-main-title">Habits Workspace</h2>
+                        <p class="view-description">Let's see what you have been doing till now, Hasti!</p>
+                    </div>
+                    <div class="header-actions">
+                        <div class="date-selector-wrapper">
+                            <select id="habit-month-select" class="select-date-dropdown" aria-label="Habit month" title="Habit month">
+                                <option value="JAN">JAN</option>
+                                <option value="FEB">FEB</option>
+                                <option value="MAR">MAR</option>
+                                <option value="APR">APR</option>
+                                <option value="MAY">MAY</option>
+                                <option value="JUN">JUN</option>
+                                <option value="JUL">JUL</option>
+                                <option value="AUG">AUG</option>
+                                <option value="SEP">SEP</option>
+                                <option value="OCT">OCT</option>
+                                <option value="NOV">NOV</option>
+                                <option value="DEC">DEC</option>
+                            </select>
+                            <select id="habit-year-select" class="select-date-dropdown" aria-label="Habit year">
+                                <option value="2024">2024</option>
+                                <option value="2025">2025</option>
+                                <option value="2026" selected>2026</option>
+                                <option value="2027">2027</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-pink" data-target="view-add-habit">+ Add a habit</button>
+                    </div>
+                </div>
+                
+                <div id="habits-list-container" class="dashboard-grid"></div>
+            </section>
+
+            <section class="app-view" id="view-add-habit">
+                <div class="form-container">
+                    <h2>Add a new habit</h2>
+                    <div class="input-group">
+                        <label>Title</label>
+                        <input type="text" class="input-field" id="new-habit-title" placeholder="what do you want to call your new habit ?" title="Habit title">
+                    </div>
+                    <div class="input-group">
+                        <label>Description</label>
+                        <input type="text" class="input-field" id="new-habit-desc" placeholder="You can write a note for yourself ..." title="Habit description">
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-secondary" data-target="view-habits">Cancel</button>
+                        <button class="btn btn-pink" id="save-habit-btn">Save</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="app-view" id="view-edit-habit">
+                <div class="form-container">
+                    <h2>Modify Tracked Habit</h2>
+                    <input type="hidden" id="edit-habit-id">
+                    
+                    <div class="input-group">
+                        <label>Update Habit Title</label>
+                        <input type="text" class="input-field" id="edit-habit-title" title="Habit title" placeholder="Update habit title">
+                    </div>
+                    <div class="input-group">
+                        <label>Update Description</label>
+                        <input type="text" class="input-field" id="edit-habit-desc" placeholder="Update Description" title="Update Description">
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-secondary" data-target="view-habits">Cancel</button>
+                        <button class="btn btn-pink" id="update-habit-btn">Update Matrix</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="app-view" id="view-focus">
+                <div class="view-header">
+                    <div>
+                        <h2>Track your focus time</h2>
+                        <p class="view-description">Isolate yourself from distractions and enter intentional focus states.</p>
+                    </div>
+                </div>
+                
+                <div class="focus-split-container">
+                    <div class="card timer-card">
+                        <div class="cozy-art-container" id="timer-art">
+💻  (◣_◢)  ⚡
+
+                        </div>
+                        <div class="timer-display" id="timer-clock-face">20:00</div>
+                        <button class="btn btn-pink" id="timer-state-btn" style="font-size:18px;">Start</button>
+                    </div>
+
+                    <div class="timer-controls-panel">
+                        <h3>Quick Time Configurations</h3>
+                        <div class="timer-presets">
+                            <button class="btn btn-secondary preset-btn" data-mins="5">5 min</button>
+                            <button class="btn btn-secondary preset-btn" data-mins="10">10 min</button>
+                            <button class="btn btn-secondary preset-btn" data-mins="15">15 min</button>
+                            <button class="btn btn-secondary preset-btn" data-mins="20">20 min</button>
+                        </div>
+                        <button class="btn btn-secondary" id="custom-timer-trigger">⚙️ Enter the new timer</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="app-view" id="view-custom-timer">
+                <div class="form-container">
+                    <h2>Enter the new timer</h2>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Min</label>
+                        <input type="number" class="input-field" id="custom-timer-mins" value="23" min="0" max="180" title="Minutes">
+                    </div>
+                    <div class="input-group">
+                        <label>Sec</label>
+                        <input type="number" class="input-field" id="custom-timer-secs" value="15" min="0" max="59" title="Seconds">
+                    </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-secondary" id="custom-timer-cancel" data-target="view-focus">cancel</button>
+                        <button class="btn btn-pink" id="save-custom-timer-btn">Add</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="app-view" id="view-todo">
+                <div class="view-header">
+                    <div>
+                        <h2>To-Do Registry</h2>
+                        <p class="view-description">Manage critical university work arrays, assignments, and class tasks.</p>
+                    </div>
+                    <div class="header-search-bar-wrapper">
+                        <input type="text" class="input-field search-input" id="todo-search-field" placeholder="Search tasks...">
+                        <button class="btn btn-pink" data-target="view-add-todo">+</button>
+                    </div>
+                </div>
+                <div id="todo-list-container" class="tasks-vertical-stack"></div>
+            </section>
+
+            <section class="app-view" id="view-add-todo">
+                <div class="form-container">
+                    <h2>What you want to do</h2>
+                    <div class="input-group">
+                        <label>Task Title</label>
+                        <input type="text" class="input-field" id="new-todo-title" placeholder="e.g., Java Presentation">
+                    </div>
+                    <div class="input-group">
+                        <label>Description Details</label>
+                        <input type="text" class="input-field" id="new-todo-desc" placeholder="do this test with ur laptop on class with your group." title="Task description">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Level of importance (Priority Rank 1-5)</label>
+                        <div class="cozy-radio-priority-row">
+                            <label class="radio-badge-container">
+                                <input type="radio" name="todo-priority-radio" value="1">
+                                <span class="custom-radio-circle">1</span>
+                            </label>
+                            <label class="radio-badge-container">
+                                <input type="radio" name="todo-priority-radio" value="2">
+                                <span class="custom-radio-circle">2</span>
+                            </label>
+                            <label class="radio-badge-container">
+                                <input type="radio" name="todo-priority-radio" value="3" checked>
+                                <span class="custom-radio-circle">3</span>
+                            </label>
+                            <label class="radio-badge-container">
+                                <input type="radio" name="todo-priority-radio" value="4">
+                                <span class="custom-radio-circle">4</span>
+                            </label>
+                            <label class="radio-badge-container">
+                                <input type="radio" name="todo-priority-radio" value="5">
+                                <span class="custom-radio-circle">5</span>
+                            </label>
+                        </div>
+                        <div class="priority-labels-hint">
+                            <span>Low Priority (1)</span>
+                            <span>High Priority (5)</span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label for="new-todo-start-date">Start Date</label>
+                            <input type="date" class="input-field" id="new-todo-start-date" value="2026-05-16">
+                        </div>
+                        <div class="input-group">
+                            <label for="new-todo-date">Due Date / Deadline</label>
+                            <input type="date" class="input-field" id="new-todo-date" value="2026-06-15">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Reminder Configurations</label>
+                        <select class="input-field" id="todo-reminder-select" aria-label="Todo reminder" title="Todo reminder">
+                            <option value="1">1 day before</option>
+                            <option value="2">2 days before</option>
+                            <option value="3">3 days before</option>
+                            <option value="7">1 week before</option>
+                        </select>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-secondary" data-target="view-todo">Cancel</button>
+                        <button class="btn btn-pink" id="save-todo-btn">Add Task</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="app-view" id="view-edit-todo">
+                <div class="form-container">
+                    <h2>Edit your task</h2>
+                    <input type="hidden" id="edit-todo-id">
+                        <div class="input-group">
+                            <label>Task Title</label>
+                            <input type="text" class="input-field" id="edit-todo-title" placeholder="Task title" title="Task title">
+                        </div>
+                    <div class="input-group">
+                        <label for="edit-todo-desc">Description Details</label>
+                        <input type="text" class="input-field" id="edit-todo-desc" title="Task description" placeholder="Task description">
+                    </div>
+                    <div class="input-group">
+                        <label>Level of importance (Priority Rank 1-5)</label>
+                        <div class="cozy-radio-priority-row">
+                            <label class="radio-badge-container">
+                                <input type="radio" name="edit-todo-priority-radio" value="1" id="edit-priority-1">
+                                <span class="custom-radio-circle">1</span>
+                            </label>
+                            <label class="radio-badge-container">
+                                <input type="radio" name="edit-todo-priority-radio" value="2" id="edit-priority-2">
+                                <span class="custom-radio-circle">2</span>
+                            </label>
+                            <label class="radio-badge-container">
+                                <input type="radio" name="edit-todo-priority-radio" value="3" id="edit-priority-3">
+                                <span class="custom-radio-circle">3</span>
+                            </label>
+                            <label class="radio-badge-container">
+                                <input type="radio" name="edit-todo-priority-radio" value="4" id="edit-priority-4">
+                                <span class="custom-radio-circle">4</span>
+                            </label>
+                            <label class="radio-badge-container">
+                                <input type="radio" name="edit-todo-priority-radio" value="5" id="edit-priority-5">
+                                <span class="custom-radio-circle">5</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                    <div class="input-group">
+                        <label>Due Date / Deadline</label>
+                        <input type="date" class="input-field" id="edit-todo-date" title="Due date">
+                    </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-secondary" data-target="view-todo">Cancel</button>
+                        <button class="btn btn-pink" id="update-todo-btn">Save changes</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="app-view" id="view-notes">
+                <div class="view-header">
+                    <div>
+                        <h2>Notes Archive Vault</h2>
+                        <p class="view-description">Access your structural lecture notes and documentation assets.</p>
+                    </div>
+                    <div class="header-search-bar-wrapper">
+                        <input type="text" class="input-field search-input" id="note-search-field" placeholder="Search archive sheets..." title="Search notes">
+                        <button class="btn btn-pink" data-target="view-add-note">+</button>
+                    </div>
+                </div>
+                <div id="notes-list-container" class="dashboard-grid"></div>
+            </section>
+
+            <section class="app-view" id="view-add-note">
+                <div class="form-container note-editor-container">
+                    <h2>Add a new note</h2>
+                    <div class="input-group">
+                        <label>Title</label>
+                        <input type="text" class="input-field" id="new-note-title" placeholder="what do you want to name your new note ?" title="Note title">
+                    </div>
+                    <div class="input-group text-area-group">
+                        <label>Description</label>
+                        <textarea class="input-field" id="feature-desc" placeholder="Tell me more about the feature you want me to add ..." title="Feature description"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-secondary" data-target="view-notes">Cancel</button>
+                        <button class="btn btn-pink" id="save-note-btn">Save</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="app-view" id="view-edit-note">
+                <div class="form-container note-editor-container">
+                    <h2>Edit your note</h2>
+                    <input type="hidden" id="edit-note-index">
+                    <div class="input-group">
+                        <label>Title</label>
+                        <input type="text" class="input-field" id="edit-note-title" title="Note title" placeholder="Note title">
+                    </div>
+                    <div class="input-group text-area-group">
+                        <label>Description</label>
+                        <textarea class="input-field" id="edit-note-body" placeholder="Note content" title="Note content"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-secondary" data-target="view-notes">Cancel</button>
+                        <button class="btn btn-pink" id="update-note-btn">Save changes</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="app-view active" id="view-profile">
+                <div class="form-container">
+                    <h2>Student Registry Card</h2>
+                    
+                    <div style="display: flex; align-items: center; gap: 24px; margin-bottom: 30px;">
+                        <div class="interactive-avatar-frame" id="avatar-trigger-zone" title="Change Avatar Image">
+                            <div id="avatar-display-inside" class="avatar-content-render">🐱</div>
+                            <div class="avatar-hover-overlay">📸 Edit</div>
+                        </div>
+                        <div>
+                            <h3 id="display-profile-name" style="margin:0; color:var(--text-main); font-size:20px; letter-spacing:0.5px;">HASTI KABIRI</h3>
+                            <p id="display-profile-email" style="margin: 4px 0 0 0; font-size:14px; color:var(--text-muted);">Hastikabiri9339@gmail.com</p>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Full name</label>
+                        <input type="text" class="input-field" id="profile-name" value="HASTI KABIRI" title="Full name" placeholder="Full name">
+                    </div>
+                    <div class="input-group">
+                        <label>Email address</label>
+                        <input type="email" class="input-field" id="profile-email" value="Hastikabiri9339@gmail.com" title="Email address" placeholder="Email address">
+                    </div>
+                    <div class="input-group">
+                        <label for="profile-dob">Date of birth</label>
+                        <input type="date" class="input-field" id="profile-dob" value="2005-08-21" title="Date of birth" placeholder="Date of birth">
+                    </div>
+                    
+                    <div class="form-actions-profile-wrapper">
+                        <button class="btn btn-pink" id="profile-save-btn" style="max-width: 200px;">Save changes</button>
+                        <button class="btn btn-secondary logout-embedded-btn" id="profile-logout-trigger">🚪 Switch Account / Logout</button>
+                    </div>
+                </div>
+            </section>
+
+            <div class="custom-modal-overlay" id="profile-avatar-modal">
+                <div class="modal-content-card">
+                    <div class="modal-header-row">
+                        <h3>Choose Your Avatar</h3>
+                        <button class="close-modal-btn" id="close-avatar-modal-btn">×</button>
+                    </div>
+                    
+                    <div class="modal-sections-stack">
+                        <div class="modal-sub-section">
+                            <label>Select a Cozy Cat Emoji</label>
+                            <div class="emoji-selection-grid">
+                                <span class="emoji-option-item">🐱</span>
+                                <span class="emoji-option-item">🐈</span>
+                                <span class="emoji-option-item">🦁</span>
+                                <span class="emoji-option-item">🐯</span>
+                                <span class="emoji-option-item">🐾</span>
+                                <span class="emoji-option-item">😺</span>
+                                <span class="emoji-option-item">😼</span>
+                                <span class="emoji-option-item">😹</span>
+                            </div>
+                        </div>
+                        
+                        <div class="modal-divider-line"><span>OR</span></div>
+                        
+                        <div class="modal-sub-section">
+                            <label>Upload Image from Gallery</label>
+                            <label for="gallery-image-uploader" class="btn btn-secondary upload-facade-btn">
+                                📁 Choose File
+                            </label>
+                            <input type="file" id="gallery-image-uploader" accept="image/*" style="display: none;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="app-view" id="view-customization">
+                <div class="form-container">
+                    <h2>Customization Suite</h2>
+                    
+                    <div id="save-confirmation-toast" class="confirmation-toast" style="display: none;">
+                        ✨ Settings updated and saved successfully!
+                    </div>
+
+                    <div class="card configuration-subcard">
+                        <h3>Theme Configuration</h3>
+                        <label style="display:block; margin:10px 0 6px 0; font-size:13px; color:var(--text-muted);">Choose a theme</label>
+                        <select class="input-field" id="custom-theme-select" aria-label="Theme selection" title="Theme selection">
+                            <option value="cozy-dark">Cozy Dark Lavender Theme</option>
+                            <option value="light">Alternative Matrix Light Mode</option>
+                        </select>
+                    </div>
+                    
+                    <div class="card configuration-subcard" style="margin-top:15px;">
+                        <h3>Font size settings</h3>
+                        <label style="display:block; margin:10px 0 6px 0; font-size:13px; color:var(--text-muted);">Scale structural dimensions</label>
+                        <select class="input-field" id="custom-font-select" aria-label="Font size selection" title="Font size selection">
+                            <option value="small">Small</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="large">Large</option>
+                        </select>
+                    </div>
+
+                    <div class="card configuration-subcard" style="margin-top:15px;">
+                        <h3>Audio Systems</h3>
+                        <label style="display:block; margin:10px 0 6px 0; font-size:13px; color:var(--text-muted);">Notification Ringtone</label>
+                        <select class="input-field" aria-label="Notification ringtone" title="Notification ringtone">
+                            <option value="bell">Choose a ringtone</option>
+                            <option value="chime">Calm Chime Loop</option>
+                        </select>
+                        <label style="display:block; margin:14px 0 6px 0; font-size:13px; color:var(--text-muted);">Volume Threshold</label>
+                        
+                        <div class="range-slider-row-container">
+                            <input type="range" class="cozy-round-slider" id="volume-range-slider" min="0" max="100" value="75" title="Volume threshold" aria-label="Volume threshold">
+                            <span class="slider-percentage-badge" id="volume-percentage">75%</span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-secondary" data-target="view-habits">Go back</button>
+                        <button class="btn btn-pink" id="custom-save-trigger-btn">Save</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="app-view" id="view-faq">
+                <div class="form-container">
+                    <h2 class="page-main-title">F&Q Workspace Terminal</h2>
+                    <div class="faq-cards-grid">
+                        <div class="card faq-card">
+                            <h3 class="faq-question">Q: How can I sync my data across multiple devices?</h3>
+                            <p class="faq-answer">A: Just log in to your account! Uni Life automatically saves your data to the cloud, so your schedules and tasks are always with you, wherever you go.</p>
+                        </div>
+                        <div class="card faq-card">
+                            <h3 class="faq-question">Q: Is my personal information safe?</h3>
+                            <p class="faq-answer">A: Absolutely. Your privacy is our priority. All your data is encrypted and stored securely; no one can access your information but you.</p>
+                        </div>
+                        <div class="card faq-card">
+                            <h3 class="faq-question">Q: Why am I not receiving my class reminders?</h3>
+                            <p class="faq-answer">A: Please ensure that notifications are enabled for Uni Life in your phone's settings. If the issue persists, try restarting the app to refresh the system.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="app-view" id="view-bug-report">
+                <div class="form-container note-editor-container" id="bug-reporting-form-flow">
+                    <h2>Report a Bug</h2>
+                    <p style="font-size:14px; color:var(--text-muted); margin-bottom:15px;">Oops! What went wrong? Tell us more about the bug so we can fix it for you ...</p>
+                    <div class="input-group text-area-group">
+                        <textarea class="input-field" id="bug-desc" placeholder="Provide system diagnostics summaries or detailed layout failure behavior..." title="Bug description"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-secondary" data-target="view-habits">Cancel</button>
+                        <button class="btn btn-pink" id="bug-submit-btn">Send</button>
+                    </div>
+                </div>
+
+                <div class="onboarding-card" id="bug-success-splash" style="display:none; margin:auto;">
+                    <div class="cozy-art-container">
+🤓 📝 💻
+
+                    </div>
+                    <h2>Thanks for letting us know!</h2>
+                    <p style="color:var(--text-muted); margin-top:10px; font-size:14px;">Our team (and the cats) are on it. We'll fix this bug as soon as possible!</p>
+                    <button class="btn btn-secondary" style="margin-top:20px;" data-target="view-habits">&lt; Go back</button>
+                </div>
+            </section>
+
+            <section class="app-view" id="view-feature-request">
+                <div class="form-container note-editor-container" id="feature-request-form-flow">
+                    <h2>Feature Request</h2>
+                    <div class="input-group">
+                        <label>Title:</label>
+                        <input type="text" class="input-field" id="feature-title" placeholder="What you would name it ...">
+                    </div>
+                    <div class="input-group text-area-group">
+                        <label>Description:</label>
+                        <textarea class="input-field" id="feature-desc" placeholder="Tell me more about the feature you want me to add ..." title="Feature description"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-secondary" data-target="view-habits">Cancel</button>
+                        <button class="btn btn-pink" id="feature-submit-btn">Send</button>
+                    </div>
+                </div>
+
+                <div class="onboarding-card" id="feature-success-splash" style="display:none; margin:auto;">
+                    <div class="cozy-art-container">
+                        🌷 🐱 🌷
+                        
+                    </div>
+                    <h2>What a great idea!</h2>
+                    <p style="color:var(--text-muted); margin-top:10px; font-size:14px;">Your suggestion has been added to our wish list. Thanks for helping Uni Life grow!</p>
+                    <button class="btn btn-secondary" style="margin-top:20px;" data-target="view-habits">&lt; Go back</button>
+                </div>
+            </section>
+
+            <section class="app-view" id="view-about">
+                <div class="form-container">
+                    <h2>Uni Life Architecture Portal</h2>
+                    <div class="card" style="line-height:1.7; font-size:15px; color:var(--text-muted); padding: 24px;">
+                        <h3 style="color:var(--text-main); margin-bottom:12px; font-size:18px;">Our Mission</h3>
+                        <p>Uni Life was born out of a simple need: to help students become the best version of themselves. We believe that university life should be about learning and growing, not just struggling with deadlines.</p>
+                        <p style="margin-top:16px; font-weight:bold; color:var(--accent-pink);">"Hi there! I built Uni Life to help us navigate the chaos of student life together. I hope this app brings a bit of calm and focus to your daily routine. Happy studying!"</p>
+                    </div>
+                    <div style="margin-top:40px; font-size:13px; color:var(--text-muted);">
+                        <p>Uni Life Core Systems Engine v1.0 - Created by Hasti Kabiri</p>
+                        <p>© 2026 Hasti Kabiri. All rights reserved.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
