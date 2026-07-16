@@ -2,6 +2,9 @@
 
 UniLife is a web-based application designed to assist students in navigating and organizing their university life. The project focuses on streamlining daily academic routines, managing tasks, and making campus life more manageable and productive through a clean, interactive user interface.
 
+
+You can access this version online via this link:  
+https://unihelper-unilife.vercel.app
 ---
 
 ## ✨ Key Features
