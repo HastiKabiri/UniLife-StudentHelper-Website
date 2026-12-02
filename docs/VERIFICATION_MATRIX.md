@@ -71,9 +71,9 @@ Each numbered row has equal weight. Only **IMPLEMENTED AND VERIFIED** counts tow
 | S23 | PWA | PARTIALLY IMPLEMENTED | Chrome verified offline reload from the static shell with saved data. Install UI remains unverified. |
 | S24 | Local deterministic study planning | IMPLEMENTED AND VERIFIED | Revision planner uses topics, remaining days, available time, difficulty, and competing deadlines. Node exercise covers an unavailable day and exam cutoff. |
 | S25 | Production build, tests and source review | IMPLEMENTED AND VERIFIED | Eight-file static build, syntax check, 13 unit tests, Chrome smoke, dependency audit, and runtime source pattern review. |
-| S26 | Commit, push and live deployment | IMPLEMENTED BUT UNVERIFIED | Consult the shipping result for the commit, remote branch and live deployment outcome. |
+| S26 | Commit, push and live deployment | PARTIALLY IMPLEMENTED | Feature commit 38d7809 was verified on origin/main. The public Vercel URL still served the legacy entry and returned 404 for the new manifest and locale module. GitHub listed no deployment for the commit. Vercel project access is needed to inspect or trigger production deployment. |
 
-**Revised showcase verified completion before live deployment: 9 / 26 (34.6%).**
+**Revised showcase verified completion: 9 / 26 (34.6%).**
 
 | Out of scope | Status |
 |---|---|
