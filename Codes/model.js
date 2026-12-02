@@ -50,23 +50,49 @@ export function loadWorkspace(storage) {
 
 export function parseScale(text) {
   const rows = text.trim().split(/\r?\n/).map(line => {
-    const match = /^\s*(\d+(?:\.\d+)?)\s*=\s*(\d+(?:\.\d+)?)\s*$/.exec(line);
+    const match = /^\s*(\d+(?:\.\d+)?)\s*=\s*(\d+(?:\.\d+)?)(?:\s*=\s*([A-Z][A-Z0-9+-]*))?\s*$/.exec(line);
     if (!match) throw new Error('Enter one percentage=points pair per line.');
-    return [Number(match[1]), Number(match[2])];
+    return [Number(match[1]),Number(match[2]),...(match[3]?[match[3]]:[])];
   }).sort((a,b) => b[0] - a[0]);
-  if (!rows.every(row=>row.every(Number.isFinite)) || rows[0][0] > 100 || rows.at(-1)[0] !== 0 || new Set(rows.map(row => row[0])).size !== rows.length) {
+  if (!rows.every(row=>row.slice(0,2).every(Number.isFinite)) || rows[0][0] > 100 || rows.at(-1)[0] !== 0 || new Set(rows.map(row => row[0])).size !== rows.length) {
     throw new Error('Use distinct thresholds between 0 and 100, including 0.');
   }
+  const letters=rows.map(row=>row[2]).filter(Boolean);
+  if(new Set(letters).size!==letters.length) throw new Error('Use unique letter grades.');
   return rows;
 }
 
+export function numericGrade(grade,scale) {
+  if(grade.letter) return scale.find(row=>row[2]===grade.letter)?.[0];
+  if(grade.score===''||grade.score==null) return undefined;
+  return Number(grade.score);
+}
+
+export function aggregateGrades(grades,scale) {
+  const groups=new Map();
+  const result=[];
+  for(const grade of grades) {
+    const score=numericGrade(grade,scale);
+    if(grade.mode==='Pass/fail'||grade.mode==='Excluded'||!Number.isFinite(score)||score<0||score>100) continue;
+    if(!grade.module||!(Number(grade.weight)>0)) {
+      result.push({...grade,score});continue;
+    }
+    const key=JSON.stringify([grade.module,grade.retake||'']);
+    const group=groups.get(key)||{...grade,id:'weighted-'+key,score:0,weight:0};
+    const weight=Number(grade.weight);
+    group.score+=score*weight;
+    group.weight+=weight;
+    if((grade.date||'')>(group.date||'')) group.date=grade.date;
+    groups.set(key,group);
+  }
+  return result.concat([...groups.values()].map(grade=>({...grade,score:grade.score/grade.weight,weighted:true})));
+}
+
 export function gpa(grades, scale, policy = 'All attempts') {
-  const eligible = grades.filter(grade => grade.mode !== 'Pass/fail' && grade.mode !== 'Excluded' &&
-    grade.score !== '' && grade.score != null && Number.isFinite(Number(grade.score)) && Number(grade.score) >= 0 &&
-    Number(grade.score) <= 100 && Number.isFinite(Number(grade.credits)) && Number(grade.credits) > 0);
+  const eligible=aggregateGrades(grades,scale).filter(grade=>Number.isFinite(Number(grade.credits))&&Number(grade.credits)>0);
   const selected = new Map();
   for (const grade of eligible) {
-    const key = policy === 'All attempts' ? grade.id : grade.retake || grade.module || grade.id;
+    const key = policy === 'All attempts' ? grade.id : (grade.weighted ? grade.module : grade.retake || grade.module || grade.id);
     const previous = selected.get(key);
     if (!previous || (policy === 'Best attempt' ? Number(grade.score) > Number(previous.score) : (grade.date ?? '') >= (previous.date ?? ''))) selected.set(key, grade);
   }
@@ -84,8 +110,9 @@ export function occurrences(event, start, end) {
   const distance = Math.round((Date.parse(start) - Date.parse(event.date)) / 86400000);
   let current = addDays(event.date, Math.max(0, Math.ceil(distance / step)) * step);
   const result = [];
+  const excluded=new Set((event.exclusions||'').split('\n'));
   while (current <= end && (!event.until || current <= event.until)) {
-    result.push({...event, occurrence:current});
+    if(!excluded.has(current)) result.push({...event, occurrence:current});
     current = addDays(current, step);
   }
   return result;
@@ -99,7 +126,7 @@ export function elapsed(timer, now = Date.now()) {
 export function budgetTotals(transactions, month) {
   let income = 0;
   let expenses = 0;
-  for (const item of transactions.filter(item => item.date.startsWith(month))) {
+  for (const item of transactionsForMonth(transactions,month)) {
     const cents = Math.round(Number(item.amount) * 100);
     if (item.kind === 'Income') income += cents;
     else expenses += cents;
@@ -204,8 +231,9 @@ export function readBackup(raw, workspace) {
       assert(shape(item,['dates','tracking']) && typeof item.id==='string' && /^[\w-]{1,150}$/.test(item.id) && !identifiers.has(item.id));
       identifiers.add(item.id);
       assert(kind==='sessions' || typeof item.title==='string');
-      for(const key of ['date','start','end','due','until','completedOn','firstCompletion']) assert(!item[key] || validDate(item[key]));
+      for(const key of ['date','start','end','due','until','completedOn','firstCompletion','repeatUntil']) assert(!item[key] || validDate(item[key]));
       for(const key of ['time','endTime']) assert(!item[key] || (typeof item[key]==='string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(item[key])));
+      if(kind==='events') assert(!item.exclusions || (typeof item.exclusions==='string'&&item.exclusions.split('\n').every(validDate)));
       if(kind==='tasks') assert(!item.subtasks || typeof item.subtasks==='string');
       if(kind==='notes') assert(typeof item.body==='string');
       if(kind==='exams') assert(!item.topics || typeof item.topics==='string');
@@ -238,4 +266,91 @@ export function habitStreak(dates, day) {
     cursor=addDays(cursor,-1);
   }
   return count;
+}
+
+export function validDate(value) {
+  return typeof value==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value;
+}
+
+export function readICS(source) {
+  const text=source.replace(/^\uFEFF/,'').replace(/\r?\n[ \t]/g,'');
+  if (!/^BEGIN:VCALENDAR/m.test(text) || !/^END:VCALENDAR/m.test(text)) throw new Error('Invalid calendar file.');
+  const unescape=value=>value.replace(/\\([nN,;\\])/g,(_,token)=>/[nN]/.test(token)?'\n':token);
+  const dateValue=value=>{
+    const match=/^(\d{4})(\d\d)(\d\d)(?:T([01]\d|2[0-3])([0-5]\d)[0-5]\d)?$/.exec(value||'');
+    if (!match || !validDate(match.slice(1,4).join('-'))) throw new Error('Calendar files must use valid dates and local times.');
+    return {date:match.slice(1,4).join('-'),time:match[4]?match[4]+':'+match[5]:''};
+  };
+  const results=[];
+  for (const block of text.matchAll(/BEGIN:VEVENT\r?\n([\s\S]*?)\r?\nEND:VEVENT/g)) {
+    const values=new Map();
+    for(const line of block[1].split(/\r?\n/)) {
+      const position=line.indexOf(':');
+      if(position<0) continue;
+      const [key,...params]=line.slice(0,position).split(';');
+      if (!['DTSTART','DTEND','RRULE','EXDATE','RECURRENCE-ID','RDATE','SUMMARY','DESCRIPTION','UID'].includes(key)) continue;
+      if(params.some(param=>/^TZID=/i.test(param)) || ['RDATE','RECURRENCE-ID'].includes(key)) throw new Error('This calendar uses unsupported timezones or recurrence rules.');
+      const value=line.slice(position+1);
+      values.set(key,key==='EXDATE'&&values.has(key)?values.get(key)+','+value:value);
+    }
+    const start=dateValue(values.get('DTSTART'));
+    const end=values.has('DTEND')?dateValue(values.get('DTEND')):null;
+    if(end && (start.time ? end.date!==start.date||end.time<=start.time : Boolean(end.time)||end.date!==addDays(start.date,1))) throw new Error('Multi-day or invalid calendar events are unsupported.');
+    const rule=Object.fromEntries((values.get('RRULE')||'').split(';').filter(Boolean).map(part=>part.split('=')));
+    const interval=rule.INTERVAL||'1';
+    const repeat=({'DAILY:1':'Daily','WEEKLY:1':'Weekly','WEEKLY:2':'Fortnightly'})[rule.FREQ+':'+interval];
+    if(values.has('RRULE') && (!repeat || Object.keys(rule).some(key=>!['FREQ','INTERVAL','UNTIL','COUNT'].includes(key)))) throw new Error('This calendar uses unsupported timezones or recurrence rules.');
+    let until=rule.UNTIL?dateValue(rule.UNTIL).date:'';
+    if(rule.COUNT) {
+      const count=Number(rule.COUNT);
+      if(until||!Number.isInteger(count)||count<1||count>10000) throw new Error('This calendar uses unsupported timezones or recurrence rules.');
+      until=addDays(start.date,(count-1)*({Daily:1,Weekly:7,Fortnightly:14})[repeat]);
+    }
+    const exclusions=(values.get('EXDATE')||'').split(',').filter(Boolean).map(value=>dateValue(value).date).join('\n');
+    const title=unescape(values.get('SUMMARY')||'').trim();
+    if(!title || (until && until<start.date)) throw new Error('Invalid calendar file.');
+    results.push({...start,title,endTime:end?.time||'',repeat:repeat||'',until,exclusions,type:'Personal',desc:unescape(values.get('DESCRIPTION')||''),sourceUid:values.get('UID')||''});
+  }
+  if(!results.length) throw new Error('No calendar events to import.');
+  return results;
+}
+
+export function transactionsForMonth(items, month) {
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return [];
+  const first=month+'-01';
+  const date=new Date(first+'T12:00:00Z');
+  date.setUTCMonth(date.getUTCMonth()+1,0);
+  const last=date.getUTCDate();
+  return items.flatMap(item=>{
+    const sourceMonth=item.date.slice(0,7);
+    if(sourceMonth===month) return [item];
+    if(item.repeat!=='Monthly' || sourceMonth>month || (item.repeatUntil&&item.repeatUntil.slice(0,7)<month)) return [];
+    const day=String(Math.min(last,Number(item.date.slice(8,10)))).padStart(2,'0');
+    const occurrence=month+'-'+day;
+    return item.repeatUntil&&occurrence>item.repeatUntil?[]:[{...item,date:occurrence,originalDate:item.date}];
+  });
+}
+
+export function readBudgetCSV(text,currency) {
+  const rows=[];
+  let row=[], value='', quoted=false;
+  for(let index=0;index<text.length;index++) {
+    const char=text[index];
+    if(char==='"' && quoted && text[index+1]==='"') {value+='"';index++;}
+    else if(char==='"') quoted=!quoted;
+    else if(!quoted&&(char===','||char==='\r'||char==='\n')) {
+      row.push(value);value='';
+      if(char!==',') {if(row.some(Boolean)) rows.push(row);row=[];if(char==='\r'&&text[index+1]==='\n') index++;}
+    } else value+=char;
+  }
+  if(quoted) throw new Error('Invalid transaction CSV.');
+  if(value||row.length) rows.push([...row,value]);
+  const header=rows.shift()?.map(item=>item.replace(/^\uFEFF/,'').trim().toLowerCase()).join(',');
+  if(header!=='description,date,type,category,amount,currency'||!rows.length) throw new Error('Use the UniLife transaction CSV format.');
+  return rows.map(fields=>{
+    const [title,date,kind,category,amount,code]=fields.map(item=>item.trim());
+    if(fields.length!==6||!title||!validDate(date)||!['Income','Expense'].includes(kind)||!/^\d+(\.\d{1,2})?$/.test(amount)||!Number.isSafeInteger(Math.round(Number(amount)*100))||code!==currency) throw new Error('Invalid transaction CSV or currency mismatch.');
+    return {title,date,kind,category,amount};
+  });
 }

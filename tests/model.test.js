@@ -127,3 +127,50 @@ test('PWA publishes correctly sized PNG icons and uses standalone display',async
     assert.equal(png.readUInt32BE(16)+'x'+png.readUInt32BE(20),icon.sizes);
   }
 });
+
+test('ICS imports simple recurrence and excludes skipped dates',async()=>{
+  const {readICS}=await import('../Codes/model.js');
+  const source='BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART:20261201T090000\r\nDTEND:20261201T100000\r\nSUMMARY:Algorithms\\, lecture\r\nRRULE:FREQ=WEEKLY;COUNT=3\r\nEXDATE;VALUE=DATE:20261208\r\nEND:VEVENT\r\nEND:VCALENDAR';
+  const [event]=readICS(source);
+  assert.equal(event.title,'Algorithms, lecture');
+  assert.equal(event.until,'2026-12-15');
+  assert.deepEqual(occurrences(event,'2026-12-01','2026-12-31').map(item=>item.occurrence),['2026-12-01','2026-12-15']);
+  assert.throws(()=>readICS(source.replace('DTSTART:','DTSTART;TZID=UTC:')),/unsupported/);
+});
+test('monthly expenses clamp shorter months and honor the recurrence end month',async()=>{
+  const {transactionsForMonth}=await import('../Codes/model.js');
+  const charge={date:'2026-01-31',kind:'Expense',amount:'12.50',repeat:'Monthly',repeatUntil:'2026-03-31'};
+  assert.equal(transactionsForMonth([charge],'2026-02')[0].date,'2026-02-28');
+  assert.equal(budgetTotals([charge],'2026-02').expenses,12.5);
+  assert.equal(transactionsForMonth([charge],'2026-03').length,1);
+  assert.equal(transactionsForMonth([{...charge,repeatUntil:'2026-03-01'}],'2026-03').length,0);
+  assert.equal(transactionsForMonth([charge],'2026-04').length,0);
+});
+test('transaction CSV supports quoted descriptions and rejects a currency mismatch',async()=>{
+  const {readBudgetCSV}=await import('../Codes/model.js');
+  const rows='Description,Date,Type,Category,Amount,Currency\r\n"Books, ""used""",2026-12-01,Expense,University materials,12.50,MYR\r\n';
+  assert.deepEqual(readBudgetCSV(rows,'MYR'),[{title:'Books, "used"',date:'2026-12-01',kind:'Expense',category:'University materials',amount:'12.50'}]);
+  assert.throws(()=>readBudgetCSV(rows,'EUR'),/currency mismatch/);
+});
+test('letter grades and weighted assessments count the module credits once per attempt',()=>{
+  const scale=parseScale('80=4=A\n60=3=B\n0=0=F');
+  const grades=[{id:'1',module:'m',credits:3,weight:40,letter:'B'},{id:'2',module:'m',credits:3,weight:60,score:94}];
+  assert.deepEqual(gpa(grades,scale),{value:4,points:12,credits:3});
+  assert.equal(gpa([{id:'1',letter:'A',credits:3}],scale).value,4);
+  assert.throws(()=>parseScale('80=4=A\n0=0=A'),/unique/);
+});
+
+test('Persian catalog covers static application messages, controls, and field labels',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const {persian}=await import('../Codes/locale.js');
+  const pattern=/(?:\b(?:heading|panel|empty|action|create|showDialog|t|Error|flash)\('([^'\n]+)'|\b(?:field|required)\('[^']+','([^'\n]+)')/g;
+  const missing=new Set();
+  for(const name of ['script.js','model.js']) {
+    const source=await readFile(new URL('../Codes/'+name,import.meta.url),'utf8');
+    for(const match of source.matchAll(pattern)) {
+      const key=match[1]||match[2];
+      if(/[A-Za-z]/.test(key)&&!Object.hasOwn(persian,key)) missing.add(key);
+    }
+  }
+  assert.deepEqual([...missing],[]);
+});

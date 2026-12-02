@@ -16,20 +16,20 @@ Open **Explore demo** from Home to try a fictional semester. Your personal works
 
 ## What you can explore
 
-- Organize academic years, semesters, and modules. Track assignment deadlines, priorities, and checklists across four views.
-- Schedule recurring classes and exams, draft a revision plan, and calculate GPA using your own grading scale.
-- Write and preview Markdown notes, record focus sessions, log habits, and visualize study and academic activity.
-- Manage a student budget, view local reminders, and customize dashboard widgets, themes, and language.
+- Organize academic years, semesters, and modules. Switch between the module gallery, list, and table. Track assignment deadlines, priorities, and checklists across four views, and update or delete selected assignments together.
+- Schedule recurring classes and exams, move or skip individual occurrences, and import supported ICS files. Exam revision drafts appear in the calendar after you save them. Calculate GPA using percentages, letter grades, and weighted assessments.
+- Recover local note drafts and preview Markdown tables and equations. Run a Pomodoro with an automatic break and optional ambient sound. Log habits across selectable history ranges and visualize study and academic activity.
+- Manage recurring expenses, import UniLife transaction CSV files, view achievement milestones and reward history, and customize dashboard widgets, themes, and language.
 
 ## Architecture and privacy
 
 The application is a dependency-free HTML, CSS, and JavaScript workspace. `Codes/script.js` handles UI and interactions, `Codes/model.js` handles calculations and stored data, and `Codes/locale.js` contains Persian interface translations. The app stores personal and fictional demo records under separate LocalStorage keys. A service worker caches the static shell for offline use. Core functionality requires no account, credentials, or server.
 
-Records stay in the browser on this origin. Back up your workspace in Settings before clearing browser data or moving to another browser. Use **My workspace** to leave the demo, or **Reset demo data** to restore its initial fictional records after confirmation.
+Records stay in the browser on this origin. An optional HTTPS module cover is loaded from its image host. Back up your workspace in Settings before clearing browser data or moving to another browser. Use **My workspace** to leave the demo, or **Reset demo data** to restore its initial fictional records after confirmation.
 
 ## Screenshots
 
-[Calendar](docs/screenshots/desktop-calendar.png) · [Assignments](docs/screenshots/desktop-assignments.png) · [Notes](docs/screenshots/desktop-notes.png) · [Analytics](docs/screenshots/desktop-analytics.png) · [Mobile calendar](docs/screenshots/mobile-calendar.png) · [Persian RTL](docs/screenshots/mobile-persian.png)
+[Academic workspace](docs/screenshots/desktop-academic.png) · [Calendar](docs/screenshots/desktop-calendar.png) · [Assignments](docs/screenshots/desktop-assignments.png) · [Notes](docs/screenshots/desktop-notes.png) · [Note editor](docs/screenshots/desktop-note-editor.png) · [Analytics](docs/screenshots/desktop-analytics.png) · [Mobile calendar](docs/screenshots/mobile-calendar.png) · [Persian RTL](docs/screenshots/mobile-persian.png)
 
 ## Getting started
 
@@ -44,7 +44,7 @@ Open [localhost:8000/unilife.html](http://localhost:8000/unilife.html). See [wor
 
 ## Verification and limitations
 
-Run `npm run check`, `npm test`, and `npm audit --offline`. Build first, then run `node tests/browser-smoke.mjs` with Chrome available. The [verification matrix](docs/VERIFICATION_MATRIX.md) lists exact coverage and remaining limitations, including advanced calendar import, full translation coverage, and installed standalone testing.
+Run `npm run check`, `npm test`, and `npm audit --offline`. Build first, then run `node tests/browser-smoke.mjs` with Chrome available. The [verification matrix](docs/VERIFICATION_MATRIX.md) lists exact coverage and remaining limitations, including the limits of ICS interoperability, Markdown and equation syntax, and browser accessibility and installation testing.
 
 ## Manual hosting
 

@@ -34,6 +34,14 @@ Open the upgrade on the original app origin. On first load, UniLife copies the l
 
 There is no SQL database or SQL migration for this release. Keep the original storage keys until you have verified the new workspace. Settings exports and imports UniLife JSON backups. Import validates the file and asks before replacing the active workspace. Demo and personal backups are labeled and must be restored in the matching workspace. Clearing site data removes browser-local records.
 
+## Interchange and local behavior
+
+- ICS supports all-day and floating local-time events with daily, weekly, and fortnightly recurrence, date exclusions, and optional end dates or counts. Unsupported timezones or recurrence patterns are rejected before any records are written.
+- CSV import accepts the columns and currency from a UniLife transaction export. Monthly expenses repeat on their original calendar day, clamped to the end of shorter months.
+- GPA thresholds accept `percentage=points` or `percentage=points=letter`. Weighted assessments are combined within a module and attempt. Incomplete assessment weights show a provisional result.
+- Notes use Markdown source with a formatting toolbar and live preview. Local drafts are kept separately from saved records. The preview supports simple fractions, subscripts, and superscripts.
+- Study plans saved in the exam planner appear as study sessions in the calendar. Those sessions link back to the exam for edits.
+
 ## Vercel
 
 Import the repository with the project root as the Vercel root and the framework preset set to **Other**. Leave dashboard build and output overrides blank. The repository configuration runs `npm run build` and serves only the files copied to `dist/`. This keeps historical design assets and screenshots outside the public output. Root `vercel.json` rewrites `/` to `/unilife.html` and sets security headers. The root `api/get-data.js` function provides a GET-only health response. Use a preview deployment to check `/`, the manifest, module requests, `/api/get-data`, and offline startup before changing the production deployment.

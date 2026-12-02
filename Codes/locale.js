@@ -109,3 +109,44 @@ Object.assign(persian,{
   'XP to go':'امتیاز تا سطح بعد','recorded':'ثبت‌شده','credits':'واحد','elapsed':'گذشته','Estimated required future GPA':'معدل تقریبی موردنیاز در آینده',
   '(above scale maximum)':'(بالاتر از بیشینهٔ مقیاس)','Save failed.':'ذخیره انجام نشد.','Invalid JSON file.':'فایل JSON نامعتبر است.'
 });
+Object.assign(persian, {
+  'Module view':'نمای درس‌ها','Gallery':'گالری','Cover image URL':'نشانی تصویر جلد','Enter an HTTPS URL for the cover image.':'نشانی HTTPS تصویر جلد را وارد کنید.',
+  'Bulk actions':'اقدام‌های گروهی','Action':'اقدام','Apply':'اعمال','Delete selected':'حذف موارد انتخاب‌شده','Select at least one assignment.':'حداقل یک تکلیف را انتخاب کنید.',
+  'Delete the selected assignments?':'تکالیف انتخاب‌شده حذف شوند؟','Recurring event':'رویداد تکرارشونده','Edit entire series':'ویرایش همهٔ تکرارها',
+  'Skip this occurrence':'رد کردن این نوبت','Skip this occurrence?':'این نوبت رد شود؟','Move this occurrence to':'انتقال این نوبت به','Move occurrence':'انتقال نوبت',
+  'This occurrence is unavailable.':'این نوبت دیگر در دسترس نیست.','Import ICS':'وارد کردن ICS','Import CSV':'وارد کردن CSV','Choose file':'انتخاب فایل',
+  'Supported calendar files use all-day or floating local times and simple recurrence.':'فایل تقویم باید رویداد تمام‌روز یا زمان محلی و تکرار ساده داشته باشد.',
+  'Use the CSV columns and currency from a UniLife export.':'از ستون‌ها و واحد پول در خروجی یونی‌لایف استفاده کنید.',
+  'Choose an import file under 2 MB.':'فایل ورودی زیر ۲ مگابایت انتخاب کنید.','All records are already in this workspace.':'همهٔ موارد از قبل در فضای کاری وجود دارند.',
+  'Import these records into the current workspace?':'این موارد به فضای کاری فعلی افزوده شوند؟','Import complete.':'وارد کردن انجام شد.',
+  'Invalid calendar file.':'فایل تقویم نامعتبر است.','Calendar files must use valid dates and local times.':'فایل تقویم باید تاریخ معتبر و زمان محلی داشته باشد.',
+  'This calendar uses unsupported timezones or recurrence rules.':'منطقهٔ زمانی یا الگوی تکرار این تقویم پشتیبانی نمی‌شود.',
+  'Multi-day or invalid calendar events are unsupported.':'رویدادهای چندروزه یا نامعتبر پشتیبانی نمی‌شوند.','No calendar events to import.':'رویدادی برای ورود نیست.',
+  'Invalid transaction CSV.':'CSV تراکنش نامعتبر است.','Use the UniLife transaction CSV format.':'از قالب CSV تراکنش یونی‌لایف استفاده کنید.',
+  'Invalid transaction CSV or currency mismatch.':'CSV تراکنش نامعتبر است یا واحد پول یکسان نیست.',
+  'Monthly':'ماهانه','Habit history length':'مدت تاریخچهٔ عادت','check-ins this month':'بار ثبت در این ماه',
+  'Letter grade':'نمرهٔ حرفی','Attempt identifier':'شناسهٔ نوبت','Grade distribution':'توزیع نمرات',
+  'Weighted assessments are combined by module and attempt. Partial weights show a provisional grade.':'ارزیابی‌های وزنی بر اساس درس و نوبت ترکیب می‌شوند. وزن‌های ناقص نمرهٔ موقت نشان می‌دهند.',
+  'Grading thresholds (percentage=points or percentage=points=letter)':'آستانه‌های نمره (درصد=امتیاز یا درصد=امتیاز=حرف)',
+  'Use unique letter grades.':'نمره‌های حرفی متفاوت وارد کنید.','Enter a percentage or a letter grade.':'نمرهٔ درصدی یا حرفی وارد کنید.',
+  'Credits must be greater than zero.':'تعداد واحد باید بیشتر از صفر باشد.','Select a module for a weighted assessment.':'برای ارزیابی وزنی یک درس انتخاب کنید.',
+  'Assessment weights for this attempt exceed 100%.':'مجموع وزن ارزیابی‌های این نوبت بیش از ۱۰۰٪ است.',
+  'Use the same credit hours for all assessments in this attempt.':'برای ارزیابی‌های این نوبت تعداد واحد یکسان وارد کنید.',
+  'First focus session':'اولین جلسهٔ تمرکز','Five assignments finished':'پنج تکلیف تکمیل‌شده','Ten habit check-ins':'ده نوبت ثبت عادت',
+  'Earn 100 XP':'کسب ۱۰۰ امتیاز','Unlocked':'باز شده','Reward history':'تاریخچهٔ امتیازها','No rewards earned yet.':'هنوز امتیازی کسب نشده است.',
+  'Heading':'عنوان','Bold':'پررنگ','Checklist':'فهرست بررسی','Code block':'قطعه‌کد','Equation':'معادله','Markdown formatting':'قالب‌بندی مارک‌داون',
+  'Live preview':'پیش‌نمایش زنده','Note draft could not be saved.':'پیش‌نویس یادداشت ذخیره نشد.',
+  'Break':'استراحت','End break':'پایان استراحت','Break minutes (Pomodoro)':'مدت استراحت پومودورو (دقیقه)','Break duration must be 120 minutes or less.':'مدت استراحت باید ۱۲۰ دقیقه یا کمتر باشد.',
+  'Break complete.':'استراحت به پایان رسید.','Focus session saved. Break started.':'جلسهٔ تمرکز ذخیره شد و استراحت شروع شد.',
+  'Play ambient sound':'پخش صدای محیط','Stop ambient sound':'قطع صدای محیط','Ambient sound is unavailable.':'صدای محیط در دسترس نیست.',
+  'Enter a valid value in the highlighted field.':'مقدار معتبری در فیلد مشخص‌شده وارد کنید.',
+  'Enter a valid timezone name.':'نام منطقهٔ زمانی معتبری وارد کنید.','Enter a valid number in the allowed range.':'عددی معتبر در محدودهٔ مجاز وارد کنید.'
+});
+Object.assign(persian,{'Enter a valid date.':'تاریخ معتبری وارد کنید.','Demo note drafts could not be cleared.':'پیش‌نویس‌های یادداشت نمونه پاک نشدند.'});
+Object.assign(persian,{'Filter by priority':'پالایش بر اساس اولویت','All priorities':'همهٔ اولویت‌ها','Filter by module':'پالایش بر اساس درس'});
+Object.assign(persian,{
+  'Local storage is full. Export a backup and free some space.':'حافظهٔ محلی پر است. نسخهٔ پشتیبان بگیرید و کمی فضا آزاد کنید.',
+  'Browser settings prevented access to local storage.':'تنظیمات مرورگر مانع دسترسی به حافظهٔ محلی شد.',
+  'Something went wrong. Try again.':'خطایی رخ داد. دوباره امتحان کنید.'
+});
+Object.assign(persian,{'Legacy records are invalid.':'داده‌های قدیمی نامعتبرند.'});
