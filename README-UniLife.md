@@ -1,49 +1,43 @@
-# Uni Life - Student Workspace Portal
+# UniLife 2.0
 
-**Uni Life** is an innovative, lightweight, and all-in-one web application designed specifically for university students to help them manage assignments, build positive habits, stay focused, and remain organized. With a cozy interface and advanced personalization features, it aims to reduce the daily stress of tracking academic deadlines.
+**Your University Life, Organized.** A student-built workspace by Hastixie Studio.
 
----
+UniLife runs as a vanilla HTML, CSS, and JavaScript application. Visitors enter a personal workspace immediately. It uses browser local storage. It provides academic years, semesters and modules, assignments, calendar views, grades, exams, notes, a focus timer, habit tracking, activity reports, a budget, and local reminders.
 
-## ✨ Key Features
+## Demo and personal records
 
-* **🗓️ Habit Matrix:** A interactive 31-day tracking grid to build and maintain routine habits (like programming or language learning) with easy, tap-to-toggle status logging.
-* **⏱️ Focus Tracker:** A dedicated Pomodoro-style focus timer featuring convenient quick-presets (5, 10, 15, and 20 minutes) or customizable duration inputs to keep distractions at bay.
-* **✅ Task Registry:** A prioritized university task manager (Ranks 1-5) complete with start dates, due dates/deadlines, and flexible reminder configurations.
-* **📝 Archive Vault:** A structured digital notebook to document, search, and safely archive your lecture sheets, core technical summaries, and learning logs.
-* **🎨 Customization Suite:** * Smooth theme switching between a premium **Cozy Dark Lavender Theme** and an **Alternative Matrix Light Mode**.
-    * System-wide font scaling options (Small, Medium, Large) to comfortably fit your screen setup.
-    * Audio notification settings including custom chime selections and an interactive volume threshold slider.
-* **👤 Student Registry Card:** A personalized profile panel equipped with an interactive avatar system, allowing you to select a cozy cat emoji or upload an image directly from your gallery.
+Home includes Explore demo, which loads a fictional semester in a separate local workspace. My workspace returns to your personal records. Reset demo data asks for confirmation before replacing demo edits with a fresh sample semester. Personal records are preserved during both operations.
 
----
+## Run locally
 
-## 🛠️ Tech Stack
+From the repository root, run:
 
-This project is built from scratch utilizing a clean, highly optimized **Vanilla Web Stack** to guarantee fast loading speeds and smooth performance without the weight of external frameworks:
+```powershell
+python -m http.server 8000 --bind 127.0.0.1
+```
 
-* **HTML5:** Core application architecture and a clean Single Page Application (SPA) view-routing workflow.
-* **CSS3:** Responsive UI layout blueprints, smooth state transitions, and dynamic `:root` CSS variables for live multi-theme scaling.
-* **JavaScript (ES6+):** Complete client-side application state management, live element rendering, and local data logic.
-* **Web Storage API (LocalStorage):** Seamless, persistent client-side database management to auto-save and sync habits, tasks, notes, and preferences directly in the browser.
+Open http://127.0.0.1:8000/unilife.html. Serve the app over HTTP instead of opening the HTML file directly. Use the same origin to retain existing browser data. Different hosts, ports and protocols each have independent browser storage.
 
----
+```powershell
+npm run build
+npm run check
+npm test
+npm audit --offline
+node tests/browser-smoke.mjs
+```
 
-## 📂 Project Structure
+The browser smoke script uses Node 24 and Chrome. Set `UNILIFE_CHROME` to the executable path when using a different installation. Run the build first. The test serves dist with the configured security headers from an ephemeral loopback server, uses a temporary browser profile, and writes screenshots to `docs/screenshots` when the relevant checks reach capture.
 
-```text
-Dev-lab/
-│
-├── Internship/
-│   └── UniLife v2.0/
-│       ├── Original Assests/    # Logos, login visuals, and graphics asset pipelines
-│       │   ├── main logo.png
-│       │   └── login.png
-│       │
-│       ├── unilife.html         # Main application document structural blueprint
-│       ├── style.css            # Central styling matrices, themes, and design overrides
-│       └── script.js            # Core state engine, Pomodoro logic, and CRUD controllers
-│
-├── Personal/                    # Personal portfolio sheets and alternative source directories
-│
-└── README.md                    # Project documentation (This file)
+## Data migration
 
+Open the upgrade on the original app origin. On first load, UniLife copies the legacy task, note, and habit arrays to `unilife_workspace_v2` and retains the original keys. Old habit entries have day numbers without month or year. UniLife displays those entries separately and uses dated check-ins for new records. The migration copies compatible appearance preferences and sound volume. Profile identity is entered again to keep legacy defaults out of the new profile.
+
+There is no SQL database or SQL migration for this release. Keep the original storage keys until you have verified the new workspace. Settings exports and imports UniLife JSON backups. Import validates the file and asks before replacing the active workspace. Demo and personal backups are labeled and must be restored in the matching workspace. Clearing site data removes browser-local records.
+
+## Vercel
+
+Import the repository with the project root as the Vercel root and the framework preset set to **Other**. Leave dashboard build and output overrides blank. The repository configuration runs `npm run build` and serves only the files copied to `dist/`. This keeps historical design assets and screenshots outside the public output. Root `vercel.json` rewrites `/` to `/unilife.html` and sets security headers. The root `api/get-data.js` function provides a GET-only health response. Use a preview deployment to check `/`, the manifest, module requests, `/api/get-data`, and offline startup before changing the production deployment.
+
+No environment variables are required. The study planner drafts revision schedules from exam topics, days remaining, available time, and competing deadlines. All planning runs in the browser.
+
+See [upgrade audit](docs/UNILIFE_V2.md) and [verification matrix](docs/VERIFICATION_MATRIX.md) for scope and test evidence.

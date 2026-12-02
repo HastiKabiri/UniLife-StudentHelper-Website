@@ -1,35 +1,29 @@
 <div align="center">
-  <h1>UniLife Student Helper</h1>
-  <p><strong>A workspace for habits, assignments, and focused study.</strong></p>
+  <h1>UniLife 2.0</h1>
+  <p><strong>Your University Life, Organized.</strong></p>
   <p><img src="https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/html5/html5-original.svg" width="42" alt="HTML5" /> &nbsp; <img src="https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/css3/css3-original.svg" width="42" alt="CSS3" /> &nbsp; <img src="https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/javascript/javascript-original.svg" width="42" alt="JavaScript" /></p>
 </div>
 
-UniLife is a lightweight browser workspace for tracking habits, planning assignments, and recording study notes. It is built with HTML, CSS, and vanilla JavaScript.
+UniLife is an interactive portfolio project built with HTML, CSS, and vanilla JavaScript. Organize a semester, manage assignments and exams, plan revision, and record focused study.
 
-[Open the live demo](https://unihelper-unilife.vercel.app/)
+[Open UniLife](https://unihelper-unilife.vercel.app/)
 
 ## Preview
 
-![UniLife student workspace entry screen](assets/readme/unilife-preview.png)
+![UniLife dashboard showing the fictional student workspace](docs/screenshots/desktop-demo.png)
 
-## Features
-
-- A monthly Habit Matrix for marking daily routines.
-- A focus timer with quick presets and custom durations.
-- A Task Registry for prioritized assignments and due dates.
-- A notebook for saving and finding lecture notes.
-- Theme, font size, sound, and profile preferences.
-- Local browser storage for habits, tasks, notes, and profile data.
+Open **Explore demo** from Home to try a fictional semester. Your personal workspace and demo edits are stored separately in the current browser. Settings includes JSON backup and restore.
 
 ## Getting started
 
-The HTML entry point is at the root. Its stylesheet and script are tracked under `Codes/`. Copy `unilife.html`, `Codes/style.css`, `Codes/script.js`, and the `Original Assests/` folder into a temporary directory, keeping the original filenames. From that directory, run:
+From the repository root, run:
 
 ```sh
-python -m http.server 8000
+npm run build
+python -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open [localhost:8000/unilife.html](http://localhost:8000/unilife.html).
+Open [localhost:8000/unilife.html](http://localhost:8000/unilife.html). See [workspace and deployment documentation](README-UniLife.md) and [feature verification](docs/VERIFICATION_MATRIX.md).
 
 ## Credits
 
