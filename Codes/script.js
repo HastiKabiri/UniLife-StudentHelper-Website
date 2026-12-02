@@ -41,12 +41,13 @@ let reportDays = 7;
 let statusTimeout;
 
 const t = value => state.profile.language==='fa' && Object.hasOwn(persian,value) ? persian[value] : value;
+const uiLocale = () => state.profile.language==='fa'?'fa-IR':'en';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 const svg = path => '<svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>';
-const action = (label, command, value = '', extra = '') => '<button type="button" data-action="' + command + '" data-value="' + esc(value) + '" ' + extra + '>' + esc(t(label)) + '</button>';
+const action = (label, command, value = '', extra = '', translate = true) => '<button type="button" data-action="' + command + '" data-value="' + esc(value) + '" ' + extra + '>' + esc(translate?t(label):label) + '</button>';
 const create = (label, kind, parent = '') => '<button type="button" class="primary" data-create="' + kind + '" data-parent="' + esc(parent) + '">' + esc(t(label)) + '</button>';
 const empty = message => '<p class="empty">' + esc(t(message)) + '</p>';
-const panel = (title, body, control = '') => '<section class="panel"><div class="panel-header"><h2>' + esc(t(title)) + '</h2>' + control + '</div>' + body + '</section>';
+const panel = (title, body, control = '', translate = true) => '<section class="panel"><div class="panel-header"><h2>' + esc(translate?t(title):title) + '</h2>' + control + '</div>' + body + '</section>';
 const heading = (title, subtitle, controls = '') => '<div class="heading"><div><h1>' + esc(t(title)) + '</h1><p class="muted">' + esc(t(subtitle)) + '</p></div><div class="actions">' + controls + '</div></div>';
 const row = (title, details, controls = '') => '<div class="row"><div><strong>' + esc(title) + '</strong>' + (details ? '<small>' + esc(details) + '</small>' : '') + '</div><div class="actions">' + controls + '</div></div>';
 const list = (records, renderRow, message) => records.length ? records.map(renderRow).join('') : empty(message);
@@ -63,10 +64,10 @@ function flash(message) {
   if (dialog.open) {
     let notice = dialog.querySelector('[data-dialog-status]');
     if (!notice) { notice = document.createElement('p'); notice.dataset.dialogStatus = ''; notice.setAttribute('role','status'); notice.className = 'danger'; dialog.prepend(notice); }
-    notice.textContent = message;
+    notice.textContent = t(message);
     return;
   }
-  status.textContent = message;
+  status.textContent = t(message);
   clearTimeout(statusTimeout);
   statusTimeout = setTimeout(() => { status.textContent = ''; }, 5500);
 }
@@ -80,7 +81,7 @@ function commit(change, repaint = true) {
     localStorage.setItem(activeKey, snapshot);
     persistedSnapshot = snapshot;
     state = draft;
-  } catch (error) { flash('Save failed. ' + error.message); return false; }
+  } catch (error) { flash(t('Save failed.')+' '+t(error.message)); return false; }
   if (repaint) render();
   return true;
 }
@@ -116,14 +117,14 @@ function controls(fields, values) {
     if (type === 'textarea') control = '<textarea' + attrs + ' maxlength="60000">' + esc(value) + '</textarea>';
     else if (type === 'select') control = '<select' + attrs + '><option value="">' + t('Select…') + '</option>' + options.map(item => {
       const [choice,text] = Array.isArray(item) ? item : [item,item];
-      return '<option value="' + esc(choice) + '"' + (String(value) === choice ? ' selected' : '') + '>' + esc(t(text)) + '</option>';
+      return '<option value="' + esc(choice) + '"' + (String(value) === choice ? ' selected' : '') + '>' + esc(Array.isArray(item)&&['module','year','semester','task'].includes(key)?text:t(text)) + '</option>';
     }).join('') + '</select>';
     else control = '<input type="' + inputType + '"' + attrs + ' value="' + esc(value) + '"' + (inputType === 'number' ? ' min="0" step="' + (type === 'number' ? '1' : '.01') + '"' : ' maxlength="300"') + (type === 'percent' ? ' max="100"' : '') + '>';
     return '<label class="' + (type === 'textarea' ? 'wide' : '') + '">' + esc(t(label)) + control + '</label>';
   }).join('');
 }
-function showDialog(label, content) {
-  dialog.innerHTML = '<div class="panel-header"><h2 id="dialog-title">' + esc(t(label)) + '</h2>' + action('Close','close') + '</div>' + content;
+function showDialog(label, content, translate = true) {
+  dialog.innerHTML = '<div class="panel-header"><h2 id="dialog-title">' + esc(translate?t(label):label) + '</h2>' + action('Close','close') + '</div>' + content;
   if (!dialog.open) dialog.showModal();
 }
 function editButtons(kind,item) {
@@ -134,9 +135,9 @@ function edit(kind, key, parent) {
   const item = key ? find(kind,key) : null;
   const date = today();
   const values = item ?? {date:kind==='transactions'?budgetMonth===date.slice(0,7)?date:budgetMonth+'-01':kind==='events'&&route==='calendar'?calendarDate:date,month:kind==='budgets'?budgetMonth:date.slice(0,7),status:'Not Started',priority:'3',type:kind==='events'?'Lecture':'',kind:'Expense', ...(kind === 'semesters' ? {year:parent} : kind === 'modules' ? {semester:parent} : {module:parent})};
-  showDialog((item ? 'Edit ' : 'New ') + label.toLowerCase(),
+  showDialog(state.profile.language==='fa' ? t(item?'Edit':'New')+' '+t(label) : (item ? 'Edit ' : 'New ') + label.toLowerCase(),
     '<form class="form-grid" data-form="record" data-kind="' + kind + '" data-id="' + esc(key) + '">' + controls(getFields(),values) +
-    '<div class="wide actions"><button class="primary">Save</button>' + (item ? action('Delete','delete',kind + ':' + key) : '') + '</div></form>');
+    '<div class="wide actions"><button class="primary">'+t('Save')+'</button>' + (item ? action('Delete','delete',kind + ':' + key) : '') + '</div></form>');
 }
 function updateTask(draft, task, values) {
   const wasDone = done(task);
@@ -148,13 +149,28 @@ function updateTask(draft, task, values) {
   if (step && task.due && !task.nextOccurrence) {
     const next = id();
     task.nextOccurrence = next;
-    draft.tasks.push({...task,id:next, status:'Not Started',due:addDays(task.due,step),start:task.start ? addDays(task.start,step) : '',completedOn:'',firstCompletion:'',nextOccurrence:'',actual:''});
+    draft.tasks.push({...task,id:next, status:'Not Started',due:addDays(task.due,step),start:task.start ? addDays(task.start,step) : '',completedOn:'',firstCompletion:'',nextOccurrence:'',actual:'',subtasks:task.subtasks?.replace(/^\s*\[[xX]\]/gm,'[ ]')});
   }
 }
 const taskStatus = task => !done(task) && task.due && task.due < today() ? 'Overdue' : task.status;
-const taskRow = task => row(task.title,[moduleName(task.module),shortDate(task.due),t(taskStatus(task))].filter(Boolean).join(' · '),
-  (done(task) ? action('Reopen','toggle-task',task.id) : action('Complete','toggle-task',task.id)) + editButtons('tasks',task));
+const taskRow = task => row(task.title,[moduleName(task.module),shortDate(task.due),t(taskStatus(task)),subtaskSummary(task)].filter(Boolean).join(' · '),
+  (done(task) ? action('Reopen','toggle-task',task.id) : action('Complete','toggle-task',task.id)) + (subtasks(task).length?action('Subtasks','subtasks',task.id):'') + editButtons('tasks',task));
 
+function subtasks(task) {
+  return (task.subtasks||'').split('\n').map(line=>line.trim()).filter(Boolean).map(line=>({
+    label:line.replace(/^\[[ xX]\]\s*/,''),checked:/^\[[xX]\]/.test(line)
+  }));
+}
+function subtaskSummary(task) {
+  const items=subtasks(task);
+  return items.length?items.filter(item=>item.checked).length+' / '+items.length+' '+t('Subtasks'):'';
+}
+function showSubtasks(key) {
+  const task=find('tasks',key);
+  if (!task) return;
+  const checks=subtasks(task).map(({label,checked},index)=>'<label class="row"><input name="item'+index+'" type="checkbox"'+(checked?' checked':'')+'> '+esc(label)+'</label>').join('');
+  showDialog('Checked subtasks','<p>'+esc(task.title)+'</p><form data-form="subtasks" data-id="'+esc(key)+'">'+checks+'<button class="primary">'+t('Save')+'</button></form>');
+}
 function schedule(from,to) {
   const items = state.events.flatMap(event=>occurrences(event,from,to).map(item=>({...item,kind:'events'})));
   for (const [kind,key,type] of [['tasks','due','Assignment'],['exams','date','Exam']]) {
@@ -163,7 +179,7 @@ function schedule(from,to) {
   return items.sort((a,b)=>(a.occurrence+(a.time??'')).localeCompare(b.occurrence+(b.time??'')));
 }
 function scheduleRow(item) {
-  return row(item.title,[shortDate(item.occurrence),item.time,item.type,moduleName(item.module)].filter(Boolean).join(' · '), editButtons(item.kind,item));
+  return row(item.title,[shortDate(item.occurrence),item.time,t(item.type),moduleName(item.module)].filter(Boolean).join(' · '), editButtons(item.kind,item));
 }
 function overview() {
   const now = today();
@@ -182,7 +198,7 @@ function overview() {
     notes:()=>panel('Quick notes',list(state.notes.slice(-3).reverse(),item=>row(item.title,item.folder,action('Open','read-note',item.id)),'Your most recent notes will appear here.'))
   };
   return '<section class="hero"><h1>' + t(greeting) + (state.profile.name ? ', ' + esc(state.profile.name) : '') + '.</h1><p>'+t('Your University Life, Organized.')+'</p><time datetime="' + now + '">' + new Intl.DateTimeFormat(state.profile.language==='fa'?'fa-IR':'en',{dateStyle:'full',timeZone:'UTC'}).format(new Date(now + 'T12:00:00Z')) + '</time><div class="actions">' + create('Add assignment','tasks') + create('Quick note','notes') + action('Customize dashboard','dashboard') + '</div></section>' +
-    metrics([['Focus today',minutes(week.filter(session=>session.date===now))+' min'],['Focus this week',minutes(week)+' min'],['Habits today',active.filter(habit=>habit.dates.includes(now)).length+' / '+active.length],['Overdue',deadline.filter(task=>task.due<now).length]]) +
+    metrics([['Focus today',minutes(week.filter(session=>session.date===now))+' '+t('min')],['Focus this week',minutes(week)+' '+t('min')],['Habits today',active.filter(habit=>habit.dates.includes(now)).length+' / '+active.length],['Overdue',deadline.filter(task=>task.due<now).length]]) +
     '<div class="dashboard-grid">' + widgetOrder().filter(key=>!state.profile.hiddenWidgets?.includes(key)).map(key=>widgets[key]()).join('') + '</div>';
 }
 
@@ -194,14 +210,14 @@ function academic() {
     const notes = state.notes.filter(item=>item.module===module.id);
     const exams = state.exams.filter(item=>item.module===module.id);
     const resource = cleanURL(module.resource);
-    return heading(module.title,[module.code,module.credits ? module.credits+' credits':'',module.lecturer,module.contact].filter(Boolean).join(' · '),action('All modules','module')+editButtons('modules',module)) +
-      metrics([['Assignments done',tasks.filter(done).length+' / '+tasks.length],['Study time',minutes(state.sessions.filter(item=>item.module===module.id))+' min']]) +
+    return heading(module.title,[module.code,module.credits ? module.credits+' '+t('credits'):'',module.lecturer,module.contact].filter(Boolean).join(' · '),action('All modules','module')+editButtons('modules',module)) +
+      metrics([['Assignments done',tasks.filter(done).length+' / '+tasks.length],['Study time',minutes(state.sessions.filter(item=>item.module===module.id))+' '+t('min')]]) +
       (module.desc ? '<p class="body-copy">'+esc(module.desc)+'</p>':'') +
       '<div class="columns">' +
       panel('Assignments',list(tasks,taskRow,'No assignments for this module.'),create('Add','tasks',module.id)) +
       panel('Weekly notes',list(notes,item=>row(item.title,item.date,action('Open','read-note',item.id)),'No notes for this module.'),create('Add','notes',module.id)) +
       panel('Class schedule',list(events,item=>row(item.title,[item.date,item.time,item.repeat].filter(Boolean).join(' · '),editButtons('events',item)),'No classes recorded.'),create('Add','events',module.id)) +
-      panel('Resources',resource ? '<a href="'+esc(resource)+'" rel="noreferrer">Open module resource</a>' : empty('Add a resource URL by editing this module.')) +
+      panel('Resources',resource ? '<a href="'+esc(resource)+'" rel="noreferrer">'+t('Open module resource')+'</a>' : empty('Add a resource URL by editing this module.')) +
       panel('Exams',list(exams,item=>row(item.title,shortDate(item.date),editButtons('exams',item)),'No exams recorded.'),create('Add','exams',module.id)) +
       panel('Grades',list(state.grades.filter(item=>item.module===module.id),item=>row(item.title,item.score+'%',editButtons('grades',item)),'No grades recorded.'),create('Add','grades',module.id)) + '</div>';
   }
@@ -215,7 +231,7 @@ function academic() {
 }
 function assignments() {
   return heading('Assignments','Track deadlines, priorities and progress.',create('New task','tasks')) +
-    '<div class="toolbar actions"><input id="task-query" type="search" aria-label="Search assignments" placeholder="Search assignments" value="'+esc(taskQuery)+'">'+
+    '<div class="toolbar actions"><input id="task-query" type="search" aria-label="'+t('Search assignments')+'" placeholder="'+t('Search assignments')+'" value="'+esc(taskQuery)+'">'+
     selectControl('task-view','Assignment view',['List','Board','Calendar','Table'],taskView)+selectControl('task-filter','Filter by status',['',...statuses,'Overdue'],taskFilter)+selectControl('task-sort','Sort assignments',['Due date','Priority','Title'],taskSort)+'</div><div id="task-results">'+taskResults()+'</div>';
 }
 function selectControl(key,label,options,value) {
@@ -226,7 +242,7 @@ function taskResults() {
   const tasks = taskSort==='Priority' ? result.sort((a,b)=>number(b.priority)-number(a.priority)) : sorted(result,taskSort==='Title'?'title':'due');
   if (taskView==='Board') return '<div class="columns">'+[...statuses,'Overdue'].map(key=>panel(key,list(tasks.filter(item=>taskStatus(item)===key),taskRow,'No assignments.'))).join('')+'</div>';
   if (taskView==='Calendar') return '<div class="stack">'+[...new Set(tasks.map(item=>item.due||''))].map(date=>panel(shortDate(date)||'No due date',tasks.filter(item=>(item.due||'')===date).map(taskRow).join(''))).join('')+(tasks.length?'':empty('No matching assignments.'))+'</div>';
-  if (taskView==='Table') return tasks.length ? '<div class="table-wrap"><table><thead><tr><th>Title</th><th>Due</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+tasks.map(item=>'<tr><th scope="row">'+esc(item.title)+'</th><td>'+esc(item.due)+'</td><td>'+esc(item.priority)+'</td><td>'+esc(t(taskStatus(item)))+'</td><td>'+editButtons('tasks',item)+'</td></tr>').join('')+'</tbody></table></div>' : empty('No matching assignments.');
+  if (taskView==='Table') return tasks.length ? '<div class="table-wrap"><table><thead><tr><th>'+t('Title')+'</th><th>'+t('Due')+'</th><th>'+t('Priority')+'</th><th>'+t('Status')+'</th><th>'+t('Actions')+'</th></tr></thead><tbody>'+tasks.map(item=>'<tr><th scope="row">'+esc(item.title)+'</th><td>'+esc(item.due)+'</td><td>'+esc(item.priority)+'</td><td>'+esc(t(taskStatus(item)))+'</td><td>'+editButtons('tasks',item)+'</td></tr>').join('')+'</tbody></table></div>' : empty('No matching assignments.');
   return panel('Task registry',list(tasks,taskRow,'No matching assignments.'));
 }
 
@@ -238,12 +254,12 @@ function calendar() {
   const days = [];
   for (let day=start;day<=end && days.length<120;day=addDays(day,1)) days.push(day);
   const contents = ['Month','Week'].includes(calendarView) ?
-    '<div class="calendar">'+(calendarView==='Month'?'<div class="day" aria-hidden="true"></div>'.repeat((new Date(start+'T12:00:00Z').getUTCDay()+6)%7):'')+
+    '<div class="calendar '+(calendarView==='Week'?'week-calendar':'month-calendar')+'">'+(calendarView==='Month'?'<div class="day" aria-hidden="true"></div>'.repeat((new Date(start+'T12:00:00Z').getUTCDay()+6)%7):'')+
     days.map(day=>'<div class="day '+(day===today()?'today':'')+'" data-day="'+day+'"><time datetime="'+day+'">'+esc(shortDate(day))+'</time>'+
-      events.filter(event=>event.occurrence===day).map(event=>action(event.title,'edit',event.kind+':'+event.id,event.repeat?'':'draggable="true"')).join('')+'</div>').join('')+'</div>' :
+      events.filter(event=>event.occurrence===day).map(event=>action(event.title,'edit',event.kind+':'+event.id,event.repeat?'':'draggable="true"',false)).join('')+'</div>').join('')+'</div>' :
     panel('Schedule',list(events,scheduleRow,'No events in this period.'));
   return heading('Calendar','Classes, assignments, exams and the rest of your week.',create('New event','events')+action('Export ICS','ics')) +
-    '<div class="toolbar actions calendar-toolbar"><div class="calendar-range">'+action('Previous','calendar-step','-1')+'<input id="calendar-date" type="date" aria-label="Calendar start" value="'+esc(calendarDate)+'">'+action('Next','calendar-step','1')+'</div>'+
+    '<div class="toolbar actions calendar-toolbar"><div class="calendar-range">'+action('Previous','calendar-step','-1')+'<input id="calendar-date" type="date" aria-label="'+t('Calendar start')+'" value="'+esc(calendarDate)+'">'+action('Next','calendar-step','1')+'</div>'+action('Today','calendar-today')+
     selectControl('calendar-view','Calendar view',['Day','Week','Month','Agenda','Semester timeline'],calendarView)+selectControl('calendar-category','Calendar category',['','Lecture','Tutorial','Laboratory','Personal','Study session','Habit reminder','University event','Assignment','Exam'],calendarCategory)+'</div>'+contents;
 }
 function grades() {
@@ -256,23 +272,23 @@ function grades() {
   const display = result => result.value===null ? '—' : result.value.toFixed(2);
   return heading('Grade tracker','Calculate GPA using your grading scale and retake policy.',create('Add grade','grades'))+
     metrics([['Cumulative GPA',display(result)],['Credits included',result.credits],['Scale maximum',Math.max(...scale.map(([,points])=>points))]])+
-    '<div class="board"><div class="stack">'+panel('Grade records',list(state.grades,item=>row(item.title,[moduleName(item.module),item.score+'%',item.credits+' credits',item.mode].filter(Boolean).join(' · '),editButtons('grades',item)),'No grades recorded.'))+
+    '<div class="board"><div class="stack">'+panel('Grade records',list(state.grades,item=>row(item.title,[moduleName(item.module),item.score+'%',item.credits+' '+t('credits'),item.mode].filter(Boolean).join(' · '),editButtons('grades',item)),'No grades recorded.'))+
     panel('Semester GPA',list(state.semesters,item=>row(item.title,display(gpa(state.grades.filter(grade=>find('modules',grade.module)?.semester===item.id),scale,state.profile.retakes))),'Create a semester to group grades.'))+'</div>'+
-    panel('Target CGPA','<form class="form-grid" data-form="target">'+controls([required('target','Target GPA','money'),required('credits','Future credits','number')],{})+'<button class="primary">Calculate</button><output class="wide" id="target-output"></output></form>','<a href="#settings">Grading settings</a>')+'</div>';
+    panel('Target CGPA','<form class="form-grid" data-form="target">'+controls([required('target','Target GPA','money'),required('credits','Future credits','number')],{})+'<button class="primary">'+t('Calculate')+'</button><output class="wide" id="target-output"></output></form>','<a href="#settings">'+t('Grading settings')+'</a>')+'</div>';
 }
 function exams() {
   return heading('Exam planner','Plan revision around your exam dates and assignment deadlines.',create('New exam','exams'))+
     '<div class="stack">'+list(sorted(state.exams,'date'),item=>{
       const days = Math.round((Date.parse(item.date)-Date.parse(today()))/86400000);
       const count = item.topics?.split('\n').filter(topic=>topic.trim()).length || 0;
-      return panel(item.title,'<p>'+esc([item.date,item.location,moduleName(item.module),days<0?'Past exam':days+' days remaining'].filter(Boolean).join(' · '))+'</p>'+
-        (count?'<label>Revision progress '+Math.min(count,number(item.revised))+' / '+count+'<progress value="'+Math.min(count,number(item.revised))+'" max="'+count+'"></progress></label>':'')+
-        (item.plan?'<p class="body-copy">'+esc(item.plan)+'</p>':'')+'<div class="actions">'+action('Draft revision plan','plan',item.id)+'</div>',editButtons('exams',item));
+      return panel(item.title,'<p>'+esc([item.date,item.location,moduleName(item.module),days<0?t('Past exam'):days+' '+t('days remaining')].filter(Boolean).join(' · '))+'</p>'+
+        (count?'<label>'+t('Revision progress')+' '+Math.min(count,number(item.revised))+' / '+count+'<progress value="'+Math.min(count,number(item.revised))+'" max="'+count+'"></progress></label>':'')+
+        (item.plan?'<p class="body-copy">'+esc(item.plan)+'</p>':'')+'<div class="actions">'+action('Draft revision plan','plan',item.id)+'</div>',editButtons('exams',item),false);
     },'Add an exam to start planning revision.')+'</div>';
 }
 function notes() {
   return heading('Notes','Capture lectures, organize your material and export your writing.',create('New note','notes'))+
-    '<div class="toolbar"><input id="note-query" type="search" placeholder="Search notes" aria-label="Search notes"></div>'+
+    '<div class="toolbar"><input id="note-query" type="search" placeholder="'+t('Search notes')+'" aria-label="'+t('Search notes')+'"></div>'+
     '<div id="note-results">'+noteResults('')+'</div>';
 }
 function noteResults(query) {
@@ -282,12 +298,12 @@ function noteResults(query) {
 function focus() {
   const timer = state.timer;
   return heading('Focus room','Make time for one task.',action('Fullscreen','fullscreen'))+
-    (state.profile.focusTarget>0 ? panel('Daily focus goal','<p>'+minutes(state.sessions.filter(item=>item.date===today()))+' / '+Number(state.profile.focusTarget)+' min</p><progress aria-label="Daily focus goal" value="'+Math.min(Number(state.profile.focusTarget),minutes(state.sessions.filter(item=>item.date===today())))+'" max="'+Number(state.profile.focusTarget)+'"></progress>') : '')+
+    (state.profile.focusTarget>0 ? panel('Daily focus goal','<p>'+minutes(state.sessions.filter(item=>item.date===today()))+' / '+Number(state.profile.focusTarget)+' min</p><progress aria-label="'+t('Daily focus goal')+'" value="'+Math.min(Number(state.profile.focusTarget),minutes(state.sessions.filter(item=>item.date===today())))+'" max="'+Number(state.profile.focusTarget)+'"></progress>') : '')+
     '<div class="board"><div class="stack">'+panel('Study timer',timer ?
       '<p>'+esc([timer.mode,moduleName(timer.module),timer.goal].filter(Boolean).join(' · '))+'</p><div class="timer" id="timer-face"></div>'+
       '<div class="actions">'+action(timer.startedAt===null?'Resume':'Pause','toggle-timer')+action('Save session','finish-timer')+action('Discard','discard-timer')+'</div>' :
-      '<form class="form-grid" data-form="timer">'+controls([required('mode','Mode','select',['Pomodoro','Countdown','Stopwatch']),required('minutes','Duration (minutes)','number'),moduleField(),field('task','Assignment','select',state.tasks.filter(item=>!done(item)).map(item=>[item.id,item.title])),field('goal','Session goal')],{mode:'Pomodoro',minutes:25})+'<div class="wide actions"><button class="primary">Start</button>'+[5,10,15,20].map(n=>action(n+' min','preset',n)).join('')+'</div></form>')+'</div>'+
-    panel('Focus history',list(state.sessions.slice().reverse(),item=>row(item.goal||item.mode,[item.date,moduleName(item.module),minutes([item])+' min'].filter(Boolean).join(' · ')),'No focus sessions saved.'))+'</div>';
+      '<form class="form-grid" data-form="timer">'+controls([required('mode','Mode','select',['Pomodoro','Countdown','Stopwatch']),required('minutes','Duration (minutes)','number'),moduleField(),field('task','Assignment','select',state.tasks.filter(item=>!done(item)).map(item=>[item.id,item.title])),field('goal','Session goal')],{mode:'Pomodoro',minutes:25})+'<div class="wide actions"><button class="primary">'+t('Start')+'</button>'+[5,10,15,20].map(n=>action(n+' '+t('min'),'preset',n)).join('')+'</div></form>')+'</div>'+
+    panel('Focus history',list(state.sessions.slice().reverse(),item=>row(item.goal||item.mode,[item.date,moduleName(item.module),minutes([item])+' '+t('min')].filter(Boolean).join(' · ')),'No focus sessions saved.'))+'</div>';
 }
 function habits() {
   const now = today();
@@ -296,9 +312,9 @@ function habits() {
     '<div class="stack">'+list(state.habits,item=>panel(item.title,
       '<p class="muted">'+esc([item.category,item.frequency,item.paused?'Paused':'',item.archived?'Archived':'',item.desc].filter(Boolean).join(' · '))+'</p>'+
       '<div class="habit-days">'+days.map(day=>action(shortDate(day),'habit-day',item.id+':'+day,'aria-pressed="'+item.dates.includes(day)+'" aria-label="'+esc(item.title+' on '+day)+'"'+(item.paused||item.archived?' disabled':''))).join('')+'</div>'+
-      '<p class="muted">'+item.dates.filter(day=>day>=days[7]&&day<=now).length+' / '+(item.frequency==='Daily'?7:number(item.target)||1)+' days logged in the last week</p>'+
-      (item.frequency==='Daily'?'<p class="muted">'+habitStreak(item.dates,now)+'-day streak</p>':'')+
-      (item.tracking?.length?'<details><summary>Legacy day-only entries</summary><p>'+esc(item.tracking.join(', '))+'</p></details>':''),editButtons('habits',item)), 'Add a habit to start tracking it.')+'</div>';
+      '<p class="muted">'+item.dates.filter(day=>day>=days[7]&&day<=now).length+' / '+(item.frequency==='Daily'?7:number(item.target)||1)+' '+t('days logged in the last week')+'</p>'+
+      (item.frequency==='Daily'?'<p class="muted">'+habitStreak(item.dates,now)+' '+t('day streak')+'</p>':'')+
+      (item.tracking?.length?'<details><summary>'+t('Legacy day-only entries')+'</summary><p>'+esc(item.tracking.join(', '))+'</p></details>':''),editButtons('habits',item),false), 'Add a habit to start tracking it.')+'</div>';
 }
 function analyticsData() {
   const start = addDays(today(),1-reportDays);
@@ -310,21 +326,33 @@ function analyticsData() {
   const logs = state.habits.reduce((sum,item)=>sum+item.dates.filter(within).length,0);
   return {focusSessions,metrics:[['Focus time (minutes)',minutes(focusSessions)],['Focus sessions',focusSessions.length],['Assignments completed',completed.length],['Due assignments completed',due.filter(done).length+' / '+due.length],['On-time completions',onTime.length+' / '+completed.filter(item=>item.due).length],['Habit check-ins',logs]]};
 }
+function bars(entries, max, format, fallback) {
+  return list(entries,([label,value])=>'<div class="chart-row"><div><span>'+esc(label)+'</span><strong>'+esc(format(value))+'</strong></div><progress aria-label="'+esc(label)+'" value="'+value+'" max="'+Math.max(1,max)+'"></progress></div>',fallback);
+}
 function analytics() {
-  const data = analyticsData();
+  const data=analyticsData();
+  const daily=[...new Set(data.focusSessions.map(item=>item.date))].sort().map(day=>[shortDate(day),minutes(data.focusSessions.filter(item=>item.date===day))]);
+  const modules=[...new Set(data.focusSessions.map(item=>item.module))].map(key=>[moduleName(key)||t('Unassigned'),minutes(data.focusSessions.filter(item=>item.module===key))]);
+  const scale=parseScale(state.profile.scale);
+  const semesters=state.semesters.map(semester=>[semester.title,gpa(state.grades.filter(item=>find('modules',item.module)?.semester===semester.id),scale,state.profile.retakes).value]).filter(([,value])=>value!==null);
+  const exams=state.exams.filter(item=>item.topics?.trim()).map(item=>[item.title,Math.min(100,Math.round(100*number(item.revised)/item.topics.split('\n').filter(topic=>topic.trim()).length))]);
+  const max=entries=>Math.max(1,...entries.map(([,value])=>value));
+  const formatMinutes=value=>value+' '+t('min');
   return heading('Analytics','Review recorded study activity over the selected period.',action('Export CSV','report')+action('Print','print'))+
-    '<div class="toolbar actions">'+selectControl('report-days','Report period',['7','30'],String(reportDays))+' days</div>'+metrics(data.metrics)+
-    '<div class="board">'+panel('Study time by module',list([...new Set(data.focusSessions.map(item=>item.module))],key=>row(moduleName(key)||'Unassigned',minutes(data.focusSessions.filter(item=>item.module===key))+' min'),'Save a focus session to see time by module.'))+
-    panel('Daily focus',list([...new Set(data.focusSessions.map(item=>item.date))].sort(),day=>row(shortDate(day),minutes(data.focusSessions.filter(item=>item.date===day))+' min'),'No focus recorded in this period.'))+'</div>';
+    '<div class="toolbar actions">'+selectControl('report-days','Report period',['7','30'],String(reportDays))+' '+t('days')+'</div>'+metrics(data.metrics)+
+    '<div class="dashboard-grid">'+panel('Study time by module',bars(modules,max(modules),formatMinutes,'Save a focus session to see time by module.'))+
+    panel('Daily focus',bars(daily,max(daily),formatMinutes,'No focus recorded in this period.'))+
+    panel('Academic progress',bars(semesters,Math.max(...scale.map(([,points])=>points)),value=>value.toFixed(2),'No semesters with recorded grades.'))+
+    panel('Exam preparation',bars(exams,100,value=>value+'%','No exams with revision topics.'))+'</div>';
 }
 function budget() {
-  const money = value => new Intl.NumberFormat('en',{style:'currency',currency:state.profile.currency}).format(value);
+  const money = value => new Intl.NumberFormat(uiLocale(),{style:'currency',currency:state.profile.currency}).format(value);
   const totals = budgetTotals(state.transactions,budgetMonth);
   const transactions = sorted(state.transactions.filter(item=>item.date.startsWith(budgetMonth)),'date').reverse();
   const limit = state.budgets.filter(item=>item.month===budgetMonth).reduce((sum,item)=>sum+number(item.amount),0);
   const categories = [...new Set(transactions.filter(item=>item.kind==='Expense').map(item=>item.category||'Other'))];
   return heading('Student budget','Keep track of what comes in, what goes out and what you’re saving.',create('Add transaction','transactions')+action('Export CSV','budget-export'))+
-    '<div class="toolbar actions"><label>Month<input id="budget-month" type="month" value="'+esc(budgetMonth)+'"></label></div>'+
+    '<div class="toolbar actions"><label>'+t('Month')+'<input id="budget-month" type="month" value="'+esc(budgetMonth)+'"></label></div>'+
     metrics([['Income',money(totals.income)],['Expenses',money(totals.expenses)],['Balance',money(totals.balance)],['Budget remaining',limit?money(limit-totals.expenses):'—']])+
     '<div class="board"><div class="stack">'+panel('Transactions',list(transactions,item=>row(item.title,[item.date,item.category,item.kind,money(item.amount)].filter(Boolean).join(' · '),editButtons('transactions',item)),'No transactions this month.'))+
     panel('Expense distribution',list(categories,category=>row(category,money(transactions.filter(item=>item.kind==='Expense'&&(item.category||'Other')===category).reduce((sum,item)=>sum+number(item.amount),0))),'No expenses recorded.'))+'</div><div class="stack">'+
@@ -336,13 +364,13 @@ function achievements() {
   const rewards = [['Focus sessions',state.sessions.length,15],['Assignments completed',state.tasks.filter(item=>item.firstCompletion).length,20],['Habit check-ins',state.habits.reduce((sum,item)=>sum+new Set(item.dates).size,0),5]];
   const xp = rewards.reduce((sum,[,count,points])=>sum+count*points,0);
   return heading('Achievements','Progress comes from your saved study activity.')+
-    metrics([['Experience',xp+' XP'],['Level',1+Math.floor(xp/100)],['Next level',100-xp%100+' XP to go']])+
-    panel('Milestones',rewards.map(([name,count,points])=>row(name,count+' recorded · '+count*points+' XP')).join(''));
+    metrics([['Experience',xp+' XP'],['Level',1+Math.floor(xp/100)],['Next level',100-xp%100+' '+t('XP to go')]])+
+    panel('Milestones',rewards.map(([name,count,points])=>row(name,count+' '+t('recorded')+' · '+count*points+' XP')).join(''));
 }
 function planner() {
   return heading('Study planner','Prioritize upcoming work and draft a revision schedule using deadlines and available study time.')+
     panel('Upcoming priorities',list(sorted(state.tasks.filter(item=>item.due&&!done(item)),'due').slice(0,8),taskRow,'Add deadlines to see priorities.'))+
-    '<p><a href="#exams">Create a rule-based exam revision plan</a></p>';
+    '<p><a href="#exams">'+t('Create a rule-based exam revision plan')+'</a></p>';
 }
 const prefFields = [
   field('language','Language','select',[['en','English'],['fa','فارسی']]),field('theme','Theme','select',Object.entries(themes)),field('font','Font size','select',[['90','Small'],['100','Standard'],['112','Large']]),field('accent','Custom accent (hex color)'),field('reduce','Reduce motion','checkbox'),field('timezone','Timezone (IANA name, or blank for device)'),field('currency','Currency (ISO code)'),field('sounds','Play timer sound','checkbox'),field('volume','Sound volume (0–100)','percent'),field('focusTarget','Daily focus goal (minutes)','number'),field('quietStart','Quiet hours start','time'),field('quietEnd','Quiet hours end','time'),field('gamification','Enable gamification','checkbox'),required('scale','Grading thresholds (percentage=points)','textarea'),field('retakes','Retake policy','select',['All attempts','Best attempt','Latest attempt'])
@@ -350,21 +378,22 @@ const prefFields = [
 const profileFields = [field('name','Preferred name'),field('university','University')];
 function settings() {
   return heading('Settings','Personalize your local workspace.',action('Export workspace JSON','export')+action('Import workspace JSON','import'))+
-    panel('Workspace preferences','<form class="form-grid" data-form="settings">'+controls(prefFields,state.profile)+'<div class="wide actions"><button class="primary">Save preferences</button></div></form>')+
-    '<p class="muted">Records stay in this browser on this device. Export a backup before clearing browser data or switching devices.</p>';
+    panel('Workspace preferences','<form class="form-grid" data-form="settings">'+controls(prefFields,state.profile)+'<div class="wide actions"><button class="primary">'+t('Save preferences')+'</button></div></form>')+
+    '<p class="muted">'+t('Records stay in this browser on this device. Export a backup before clearing browser data or switching devices.')+'</p>';
 }
 function profile() {
   return heading('Profile','Your student details are stored in this browser.')+
-    panel('Student details','<form class="form-grid" data-form="profile">'+controls(profileFields,state.profile)+'<div class="wide actions"><button class="primary">Save profile</button></div></form>');
+    panel('Student details','<form class="form-grid" data-form="profile">'+controls(profileFields,state.profile)+'<div class="wide actions"><button class="primary">'+t('Save profile')+'</button></div></form>');
 }
 function help() {
   return heading('Help and feedback','Find your way around UniLife and keep local feedback drafts.',create('New feedback draft','feedback'))+
-    '<div class="board">'+panel('Using UniLife','<details><summary>Where are my records stored?</summary><p>In your browser on this origin. Export a copy from Settings before clearing browser data.</p></details><details><summary>How do reminders work?</summary><p>Open Reminders while using the app to see upcoming items. UniLife does not send background push notifications.</p></details><details><summary>Keyboard shortcuts</summary><p>Use Ctrl or Command + K for search, Ctrl or Command + Shift + U for a new task, and Escape to close dialogs.</p></details>')+
+    '<div class="board">'+panel('Using UniLife','<details><summary>'+t('Where are my records stored?')+'</summary><p>'+t('In your browser on this origin. Export a copy from Settings before clearing browser data.')+'</p></details><details><summary>'+t('How do reminders work?')+'</summary><p>'+t('Open Reminders while using the app to see upcoming items. UniLife does not send background push notifications.')+'</p></details><details><summary>'+t('Keyboard shortcuts')+'</summary><p>'+t('Use Ctrl or Command + K for search, Ctrl or Command + Shift + U for a new task, and Escape to close dialogs.')+'</p></details>')+
     panel('Feedback drafts',list(state.feedback,item=>row(item.title,item.desc,editButtons('feedback',item)),'Feedback saved here stays on this device.'))+'</div>';
 }
 const pages = {home:overview,calendar,academic,assignments,grades,exams,notes,focus,habits,analytics,budget,achievements,planner,profile,settings,help};
 function render() {
   document.documentElement.lang = state.profile.language==='fa'?'fa':'en';
+  document.querySelector('#sidebar').setAttribute('aria-label',t('Workspace navigation'));
   document.documentElement.dir = document.documentElement.lang==='fa'?'rtl':'ltr';
   for (const [selector,label] of [['#menu','Menu'],['.top-actions [data-action=search]','Search'],['.top-actions [data-action=notifications]','Reminders'],['.top-actions [data-create=tasks]','New task'],['.skip','Skip to workspace']]) {
     document.querySelector(selector).textContent=t(label);
@@ -402,11 +431,17 @@ function stopTimer() {
 function notificationItems() {
   const now = today();
   const recent = schedule(now,addDays(now,7)).filter(item=>item.kind!=='tasks' || item.occurrence<=addDays(now,number(item.reminder)));
+  const habits=state.habits.filter(item=>!item.paused&&!item.archived&&item.frequency==='Daily'&&!item.dates.includes(now))
+    .map(item=>({...item,kind:'habits',type:'Habit check-in due',occurrence:now}));
+  const month=now.slice(0,7);
+  const cap=state.budgets.filter(item=>item.month===month).reduce((sum,item)=>sum+number(item.amount),0);
+  const warnings=cap>0&&budgetTotals(state.transactions,month).expenses>cap ?
+    [{id:'month-'+month,title:t('Monthly budgets'),kind:'budgets',type:'Budget exceeded',occurrence:now}] : [];
   const overdue = state.tasks.filter(item=>taskStatus(item)==='Overdue').map(item=>({...item,kind:'tasks',type:'Overdue assignment',occurrence:item.due}));
-  return [...overdue,...recent].map(item=>({...item,key:item.kind+':'+item.id+':'+item.occurrence})).filter(item=>!state.dismissed.includes(item.key));
+  return [...overdue,...recent,...habits,...warnings].map(item=>({...item,key:item.kind+':'+item.id+':'+item.occurrence})).filter(item=>!state.dismissed.includes(item.key));
 }
 function notifications() {
-  showDialog('Reminders',list(notificationItems(),item=>row(item.title,[item.type,shortDate(item.occurrence),state.read.includes(item.key)?'Read':'Unread'].join(' · '),action('Mark read','read-notification',item.key)+action('Dismiss','dismiss-notification',item.key)),'You have no active reminders.'));
+  showDialog('Reminders',list(notificationItems(),item=>row(item.title,[t(item.type),shortDate(item.occurrence),t(state.read.includes(item.key)?'Read':'Unread')].join(' · '),action('Mark read','read-notification',item.key)+action('Dismiss','dismiss-notification',item.key)),'You have no active reminders.'));
 }
 function searchResults(query) {
   if (!query.trim()) return empty('Search your assignments, notes, modules, exams, events, habits, grades and transactions.');
@@ -414,7 +449,7 @@ function searchResults(query) {
     item=>row(item.title,schema[item.kind][0],item.kind==='notes'?action('Open','read-note',item.id):editButtons(item.kind,item)),'No matching records.');
 }
 function startSearch() {
-  showDialog('Search UniLife','<label>Search<input id="global-query" type="search" autocomplete="off"></label><div id="global-results">'+searchResults('')+'</div>');
+  showDialog('Search UniLife','<label>'+t('Search')+'<input id="global-query" type="search" autocomplete="off"></label><div id="global-results">'+searchResults('')+'</div>');
   document.querySelector('#global-query').focus();
 }
 function download(filename,content,type) {
@@ -451,7 +486,7 @@ function deleteRecord(kind,key) {
   if (dependency && state[dependency[0]].some(item=>item[dependency[1]]===key)) {
     flash('Move or delete its child records first, or archive this record.'); return;
   }
-  if (!confirm('Delete this record from the local workspace?')) return;
+  if (!confirm(t('Delete this record from the local workspace?'))) return;
   if (commit(draft=>{
     draft[kind]=draft[kind].filter(item=>item.id!==key);
     if (kind==='modules') {
@@ -521,7 +556,7 @@ function notePreview(source) {
         if(nextOrdered!==ordered) flushList();
         ordered=nextOrdered;
         const checkbox=/^\[([ xX])\]\s+(.*)$/.exec(list[3]);
-        items.push(checkbox?'<li><input type="checkbox" disabled aria-label="Checklist item"'+(checkbox[1].toLowerCase()==='x'?' checked':'')+'> '+inline(checkbox[2])+'</li>':'<li>'+inline(list[3])+'</li>');
+        items.push(checkbox?'<li><input type="checkbox" disabled aria-label="'+t('Checklist item')+'"'+(checkbox[1].toLowerCase()==='x'?' checked':'')+'> '+inline(checkbox[2])+'</li>':'<li>'+inline(list[3])+'</li>');
         continue;
       }
       flushList();
@@ -540,10 +575,11 @@ function noteDialog(key) {
   const note = find('notes',key);
   if (!note) return;
   const words = note.body.trim().split(/\s+/).filter(Boolean).length;
-  showDialog(note.title,'<p class="muted">'+words+' words</p><div class="note-preview">'+notePreview(note.body)+'</div><div class="actions">'+editButtons('notes',note)+action('Export Markdown','note-export',key)+action('Print note','print')+'</div>');
+  showDialog(note.title,'<p class="muted">'+words+' '+t('words')+'</p><div class="note-preview">'+notePreview(note.body)+'</div><div class="actions">'+editButtons('notes',note)+action('Export Markdown','note-export',key)+action('Print note','print')+'</div>',false);
 }
 const actions = {
   close:()=>dialog.close(), search:startSearch, notifications, edit:value=>edit(...value.split(':')), delete:value=>deleteRecord(...value.split(':')),
+  subtasks:showSubtasks,
   module:value=>{selectedModule=value;location.hash='academic';render();},
   'toggle-task':value=>commit(draft=>{
     const task=draft.tasks.find(item=>item.id===value);
@@ -554,6 +590,7 @@ const actions = {
     const item=draft.habits.find(habit=>habit.id===key);
     item.dates=item.dates.includes(day)?item.dates.filter(date=>date!==day):[...item.dates,day];
   }),
+  'calendar-today':()=>{calendarDate=today();render();},
   'calendar-step':value=>{
     const delta = Number(value);
     if (calendarView==='Month') calendarDate=new Date(Date.UTC(Number(calendarDate.slice(0,4)),Number(calendarDate.slice(5,7))-1+delta,1)).toISOString().slice(0,10);
@@ -565,7 +602,7 @@ const actions = {
     else {draft.timer.elapsed=elapsed(draft.timer);draft.timer.startedAt=null;}
   }),
   'finish-timer':stopTimer,
-  'discard-timer':()=>{if(confirm('Discard this timer without saving a session?')) commit(draft=>draft.timer=null);},
+  'discard-timer':()=>{if(confirm(t('Discard this timer without saving a session?'))) commit(draft=>draft.timer=null);},
   preset:value=>{document.querySelector('[data-form=timer]').elements.minutes.value=value;},
   fullscreen:()=>{const promise=document.fullscreenElement?document.exitFullscreen():main.requestFullscreen?.(); if (promise) promise.catch(()=>flash('Fullscreen is unavailable.')); else flash('Fullscreen is unavailable.');},
   'read-note':noteDialog,
@@ -574,7 +611,7 @@ const actions = {
   report:()=>csv('unilife-study-report.csv',[['Metric','Value'],...analyticsData().metrics]),
   'budget-export':()=>csv('unilife-transactions.csv',[['Description','Date','Type','Category','Amount','Currency'],...state.transactions.filter(item=>item.date.startsWith(budgetMonth)).map(item=>[item.title,item.date,item.kind,item.category,item.amount,state.profile.currency])]),
   export:()=>download('unilife-workspace.json',JSON.stringify({...state,workspace:activeKey===demoKey?'fictional-demo':'personal',timer:state.timer?{...state.timer,elapsed:elapsed(state.timer),startedAt:null}:null},null,2),'application/json'),
-  plan:value=>showDialog('Draft a revision plan','<form class="form-grid" data-form="plan" data-id="'+esc(value)+'">'+controls([required('minutes','Minutes available per day','number')],{minutes:45})+'<div class="wide actions"><button class="primary">Draft schedule</button></div></form>'),
+  plan:value=>showDialog('Draft a revision plan','<form class="form-grid" data-form="plan" data-id="'+esc(value)+'">'+controls([required('minutes','Minutes available per day','number')],{minutes:45})+'<div class="wide actions"><button class="primary">'+t('Draft schedule')+'</button></div></form>'),
   'dismiss-notification':value=>{if(commit(draft=>draft.dismissed.push(value),false)) notifications();},
   'read-notification':value=>{if(commit(draft=>{if(!draft.read.includes(value)) draft.read.push(value);},false)) notifications();},
   'open-demo':()=>switchWorkspace(demoKey),
@@ -582,7 +619,7 @@ const actions = {
   'reset-demo':()=>resetDemo(),
   'dashboard':()=>dashboardDialog(),
   'widget-move':value=>moveWidget(value),
-  import:()=>showDialog('Import a workspace backup','<p>This replaces records in the current workspace only. Export that workspace first to retain a backup.</p><form class="form-grid" data-form="backup"><label class="wide">UniLife JSON backup<input name="backup" type="file" accept=".json,application/json" required></label><button class="primary">Review import</button></form>')
+  import:()=>showDialog('Import a workspace backup','<p>'+t('This replaces records in the current workspace only. Export that workspace first to retain a backup.')+'</p><form class="form-grid" data-form="backup"><label class="wide">'+t('UniLife JSON backup')+'<input name="backup" type="file" accept=".json,application/json" required></label><button class="primary">'+t('Review import')+'</button></form>')
 };
 
 document.addEventListener('click',event=>{
@@ -658,7 +695,7 @@ function saveRecord(form,values) {
   if(kind==='notes') values.date=today();
   if(kind==='events' && values.time) {
     const conflicting=state.events.some(event=>event.id!==key && event.time && occurrences(event,values.date,values.date).length && values.time<(event.endTime||event.time+'~') && event.time<(values.endTime||values.time+'~'));
-    if(conflicting && !confirm('This time overlaps another event. Save anyway?')) return;
+    if(conflicting && !confirm(t('This time overlaps another event. Save anyway?'))) return;
   }
   if (commit(draft=>{
     let item = draft[kind].find(item=>item.id===key);
@@ -678,6 +715,13 @@ document.addEventListener('submit',event=>{
   if(kind==='backup') { void importBackup(form.elements.backup.files[0]); return; }
   const values=Object.fromEntries([...new FormData(form)].map(([key,value])=>[key,key==='body' ? value : value.trim()]));
   try {
+    if (kind==='subtasks') {
+      const task=find('tasks',form.dataset.id);
+      if (task && commit(draft=>{
+        const current=draft.tasks.find(item=>item.id===task.id);
+        current.subtasks=subtasks(current).map(({label},index)=>(values['item'+index]?'[x] ':'[ ] ')+label).join('\n');
+      })) {dialog.close();flash('Saved locally.');}
+    }
     if (kind==='dashboard') {
       if (commit(draft=>draft.profile.hiddenWidgets=dashboardWidgets.filter(key=>!values[key]))) dialog.close();
     }
@@ -697,7 +741,7 @@ document.addEventListener('submit',event=>{
       const plan=revisionPlan(exam,today(),Number(values.minutes),state.tasks);
       if (!plan.length) throw new Error('Add revision topics and a future exam date, or increase available time.');
       edit('exams',exam.id);
-      dialog.querySelector('[name=plan]').value=plan.map(item=>item.day+' · '+item.topic+' · '+item.minutes+' min').join('\n');
+      dialog.querySelector('[name=plan]').value=plan.map(item=>item.day+' · '+item.topic+' · '+item.minutes+' '+t('min')).join('\n');
       dialog.querySelector('[name=plan]').focus();
     }
     if (kind==='target') {
@@ -709,7 +753,7 @@ document.addEventListener('submit',event=>{
         return !semester?.excluded&&!find('years',semester?.year)?.excluded;
       }),scale,state.profile.retakes);
       const needed=(Number(values.target)*(credits+result.credits)-result.points)/credits;
-      document.querySelector('#target-output').textContent='Estimated required future GPA: '+Math.max(0,needed).toFixed(2)+(needed>Math.max(...scale.map(row=>row[1]))?' (above scale maximum)':'');
+      document.querySelector('#target-output').textContent=t('Estimated required future GPA')+': '+Math.max(0,needed).toFixed(2)+(needed>Math.max(...scale.map(row=>row[1]))?' '+t('(above scale maximum)'):'');
     }
   } catch(error) {flash(error.message);}
 });
@@ -790,7 +834,7 @@ async function importBackup(file) {
     const replaced=readBackup(await file.text(),key===demoKey?'fictional-demo':'personal');
     if (activeKey!==key || persistedSnapshot!==snapshot) throw new Error('The workspace changed during import. Try again.');
     const target=key===demoKey?'the demo workspace':'your personal workspace';
-    if (!confirm('Replace '+target+' with this backup?')) return;
+    if (!confirm(t('Replace '+target+' with this backup?'))) return;
     if (commit(draft=>{
       for (const key of Object.keys(draft)) delete draft[key];
       Object.assign(draft,replaced);
@@ -802,7 +846,7 @@ async function importBackup(file) {
       render();
       flash('Workspace imported.');
     }
-  } catch(error) { flash(error.message); }
+  } catch(error) { flash(error instanceof SyntaxError?'Invalid JSON file.':error.message); }
 }
 
 const widgetLabels={schedule:'Today’s schedule',tasks:'Today’s tasks',overdue:'Overdue assignments',deadlines:'Upcoming deadlines',exams:'Upcoming exams',notes:'Quick notes'};

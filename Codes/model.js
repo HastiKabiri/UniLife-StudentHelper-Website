@@ -54,7 +54,7 @@ export function parseScale(text) {
     if (!match) throw new Error('Enter one percentage=points pair per line.');
     return [Number(match[1]), Number(match[2])];
   }).sort((a,b) => b[0] - a[0]);
-  if (rows[0][0] > 100 || rows.at(-1)[0] !== 0 || new Set(rows.map(row => row[0])).size !== rows.length) {
+  if (!rows.every(row=>row.every(Number.isFinite)) || rows[0][0] > 100 || rows.at(-1)[0] !== 0 || new Set(rows.map(row => row[0])).size !== rows.length) {
     throw new Error('Use distinct thresholds between 0 and 100, including 0.');
   }
   return rows;
@@ -62,8 +62,8 @@ export function parseScale(text) {
 
 export function gpa(grades, scale, policy = 'All attempts') {
   const eligible = grades.filter(grade => grade.mode !== 'Pass/fail' && grade.mode !== 'Excluded' &&
-    grade.score !== '' && Number.isFinite(Number(grade.score)) && Number(grade.score) >= 0 &&
-    Number(grade.score) <= 100 && Number(grade.credits) > 0);
+    grade.score !== '' && grade.score != null && Number.isFinite(Number(grade.score)) && Number(grade.score) >= 0 &&
+    Number(grade.score) <= 100 && Number.isFinite(Number(grade.credits)) && Number(grade.credits) > 0);
   const selected = new Map();
   for (const grade of eligible) {
     const key = policy === 'All attempts' ? grade.id : grade.retake || grade.module || grade.id;
@@ -142,7 +142,7 @@ export function demoWorkspace(day = dateKey()) {
     record('stats','Applied Statistics',{semester:'demo-term',code:'ST204',credits:'3',lecturer:'Dr. Anika Reed',color:'#987447'})
   ];
   data.tasks = [
-    record('lab','Graph traversal lab',{module:'demo-algorithms',start:relative(-2),due:day,priority:'4',status:'In Progress',reminder:'2'}),
+    record('lab','Graph traversal lab',{module:'demo-algorithms',start:relative(-2),due:day,priority:'4',status:'In Progress',reminder:'2',subtasks:'[x] Sketch traversal order\n[ ] Test disconnected graphs\n[ ] Submit source and reflection'}),
     record('critique','Prototype critique',{module:'demo-design',due:relative(3),priority:'3',status:'Not Started',reminder:'4'}),
     record('worksheet','Sampling worksheet',{module:'demo-stats',due:relative(-1),priority:'3',status:'Not Started'}),
     record('trees','Binary trees practice',{module:'demo-algorithms',due:relative(-4),status:'Completed',completedOn:relative(-5),firstCompletion:relative(-5)})
@@ -160,7 +160,7 @@ export function demoWorkspace(day = dateKey()) {
     record('recall','Active recall',{category:'Study',frequency:'Daily',dates:[day,relative(-1),relative(-2),relative(-4)]}),
     record('review','Review lecture notes',{category:'Study',frequency:'Weekly',target:'4',dates:[relative(-1),relative(-3)]})
   ];
-  data.sessions = [25,40,50,30].map((minutes,index)=>({id:'demo-session-'+index,date:relative(-index),module:data.modules[index%3].id,goal:'Review class material',mode:'Pomodoro',milliseconds:minutes*60000}));
+  data.sessions = [25,40,50,30,15,45,25].map((minutes,index)=>({id:'demo-session-'+index,date:relative(-index),module:data.modules[index%3].id,goal:'Review class material',mode:'Pomodoro',milliseconds:minutes*60000}));
   data.grades = data.modules.map((module,index)=>record('grade-'+index,module.title,{module:module.id,score:['86','78','74'][index],credits:module.credits,date:relative(-5),mode:'Graded'}));
   data.transactions = [
     record('allowance','Monthly allowance',{date:day,amount:'900',kind:'Income'}),
@@ -205,6 +205,8 @@ export function readBackup(raw, workspace) {
       identifiers.add(item.id);
       assert(kind==='sessions' || typeof item.title==='string');
       for(const key of ['date','start','end','due','until','completedOn','firstCompletion']) assert(!item[key] || validDate(item[key]));
+      for(const key of ['time','endTime']) assert(!item[key] || (typeof item[key]==='string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(item[key])));
+      if(kind==='tasks') assert(!item.subtasks || typeof item.subtasks==='string');
       if(kind==='notes') assert(typeof item.body==='string');
       if(kind==='exams') assert(!item.topics || typeof item.topics==='string');
       if(kind==='habits') assert(Array.isArray(item.dates)&&item.dates.every(validDate)&&(!item.tracking||Array.isArray(item.tracking)));

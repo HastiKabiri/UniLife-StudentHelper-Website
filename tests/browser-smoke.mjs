@@ -5,10 +5,10 @@ import {tmpdir} from 'node:os';
 import {join,extname} from 'node:path';
 import {createServer} from 'node:http';
 
-const deadline=setTimeout(()=>{console.error('Browser smoke timed out');process.exit(1);},30000);
+const deadline=setTimeout(()=>{console.error('Browser smoke timed out');process.exit(1);},90000);
 const chromePath=process.env.UNILIFE_CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const profile=await mkdtemp(join(tmpdir(),'unilife-browser-'));
-const formats={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
+const formats={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
 const config=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'));
 const responseHeaders=Object.fromEntries(config.headers[0].headers.map(({key,value})=>[key,value]));
 const server=createServer(async(req,res)=>{
@@ -103,6 +103,42 @@ try {
   assert.match(await evaluate("document.querySelector('main').textContent"),/Fictional demo workspace/);
   assert.match(await evaluate("document.querySelector('main').textContent"),/Graph traversal lab/);
   await capture('desktop-demo');
+  await click('main [data-action=subtasks]');
+  await click('dialog [name=item1]');
+  await click('dialog button.primary');
+  assert.match(await evaluate("document.querySelector('main').innerText"),/2 \/ 3 Subtasks/);
+  for (const [route,title] of [['calendar','Calendar'],['assignments','Assignments'],['notes','Notes'],['analytics','Analytics']]) {
+    await navigate(route,title);
+    if(route==='notes') await click('main [data-action=read-note]');
+    await evaluate("document.querySelector('#status').textContent=''");
+    await capture('desktop-'+route);
+    if(route==='notes') await click('dialog [data-action=close]');
+  }
+  assert.equal(await evaluate("document.querySelectorAll('.chart-row progress').length>=8"),true);
+  await navigate('exams','Exam planner');
+  await click('main [data-action=plan]');
+  await click('dialog button.primary');
+  assert.match(await evaluate("document.querySelector('dialog [name=plan]').value"),/Confidence intervals/);
+  await click('dialog button.primary');
+  assert.match(await evaluate("document.querySelector('main').innerText"),/Confidence intervals/);
+  await navigate('grades','Grade tracker');
+  await set('[name=target]','3.5');
+  await set('[name=credits]','10');
+  await click('[data-form=target] button');
+  assert.match(await evaluate("document.querySelector('#target-output').textContent"),/Estimated required future GPA/);
+  await navigate('budget','Student budget');
+  await create('transactions',{title:'Large one-time purchase',amount:'1000'});
+  await click('[data-action=notifications]');
+  assert.match(await evaluate("document.querySelector('dialog').innerText"),/Budget exceeded/);
+  await click('dialog [data-action=close]');
+  await navigate('habits','Habit tracker');
+  await create('habits',{title:'Sample daily habit',frequency:'Daily'});
+  await click('[data-action=notifications]');
+  assert.match(await evaluate("document.querySelector('dialog').innerText"),/Habit check-in due/);
+  await click('dialog [data-action=close]');
+
+  await evaluate("location.hash='home'");
+  await retry(async()=>assert.match(await evaluate("document.querySelector('h1').textContent"),/^Good /));
   await create('tasks',{title:'Edited only in demo'});
   const editedDemo=await evaluate('localStorage.unilife_demo_v2');
   await evaluate('window.confirm=()=>false');
@@ -179,6 +215,23 @@ try {
   await navigate('achievements','Achievements');
   assert.match(await evaluate("document.querySelector('main').innerText"),/40 XP/);
   await navigate('settings','Settings');
+  for (const theme of ['apple','midnight','matcha','sakura','cyber','lavender']) {
+    await set('[name=theme]',theme);
+    await click('[data-form=settings] button.primary');
+    assert.equal(await evaluate('document.documentElement.dataset.theme'),theme);
+    assert.equal(await evaluate(`(() => {
+      const css=getComputedStyle(document.documentElement);
+      const luminance=color=>{
+        const hex=color.trim().slice(1);
+        const components=(hex.length===3?[...hex].map(key=>key+key):hex.match(/../g)).map(hex=>parseInt(hex,16)/255);
+        return components.map(value=>value<=.04045?value/12.92:((value+.055)/1.055)**2.4).reduce((sum,value,index)=>sum+value*[.2126,.7152,.0722][index],0);
+      };
+      return [['--ink','--panel'],['--muted','--panel'],['--on','--accent'],['--hero-ink','--hero']].every(([a,b])=>{
+        const values=[a,b].map(key=>luminance(css.getPropertyValue(key))).sort((a,b)=>a-b);
+        return (values[1]+.05)/(values[0]+.05)>=4.5;
+      });
+    })()`),true,'color contrast for '+theme);
+  }
   await set('[name=theme]','midnight');
   await click('[data-form=settings] button.primary');
   await send('Page.reload');
@@ -199,6 +252,18 @@ try {
   await retry(async()=>assert.equal(await evaluate("document.querySelector('h1').textContent"),'Calendar'));
   assert.equal(await evaluate("document.querySelector('#menu').getAttribute('aria-expanded')"),'false');
   assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+  await create('events',{title:'Disposable event',time:'07:00'});
+  await click('.calendar [data-action=edit]');
+  await set('dialog [name=title]','Renamed event');
+  await click('dialog button.primary');
+  assert.match(await evaluate("document.querySelector('.calendar').innerText"),/Renamed event/);
+  await click('.calendar [data-action=edit]');
+  await evaluate('window.confirm=()=>false');
+  await click('dialog [data-action=delete]');
+  assert.equal(await evaluate("document.querySelector('dialog').open"),true);
+  await evaluate('window.confirm=()=>true');
+  await click('dialog [data-action=delete]');
+  assert.doesNotMatch(await evaluate("document.querySelector('.calendar').innerText"),/Renamed event/);
   await create('events',{title:'Algorithms lecture',time:'09:00',endTime:'10:00',repeat:'Weekly'});
   assert.match(await evaluate("document.querySelector('.calendar').innerText"),/Algorithms lecture/);
   await click('[data-action=notifications]');
@@ -212,6 +277,43 @@ try {
   await evaluate("document.querySelector('#status').textContent=''");
   await capture('mobile-calendar');
   await retry(async()=>assert.equal(await evaluate("Boolean(navigator.serviceWorker.controller)"),true));
+  await evaluate("location.hash='home'");
+  await retry(async()=>assert.match(await evaluate("document.querySelector('h1').textContent"),/^Good /));
+  await click('[data-action=open-demo]');
+  const routes=['home','calendar','academic','assignments','grades','exams','notes','focus','habits','analytics','budget','achievements','planner','profile','settings','help'];
+  for (const language of ['en','fa']) {
+    await navigate('settings','Settings');
+    await set('[name=language]',language);
+    await click('[data-form=settings] button.primary');
+    for (const route of routes) {
+      await evaluate('location.hash='+JSON.stringify(route));
+      await retry(async()=>assert.equal(await evaluate("document.querySelector('#navigation [aria-current=page]').hash"),'#'+route));
+      for (const width of [320,375,390,768,1024,1440,1920]) {
+        await send('Emulation.setDeviceMetricsOverride',{width,height:960,deviceScaleFactor:1,mobile:width<521});
+        const result=await evaluate(`(async()=>{
+          await new Promise(resolve=>requestAnimationFrame(resolve));
+          const heading=document.querySelector('h1');
+          return {width:innerWidth,scroll:document.documentElement.scrollWidth,dir:document.documentElement.dir,heading:heading?.textContent};
+        })()`);
+        assert.equal(result.width,width);
+        assert.ok(result.scroll<=result.width,language+' '+width+' '+route+' overflow '+result.scroll);
+        assert.equal(result.dir,language==='fa'?'rtl':'ltr');
+        assert.ok(result.heading,language+' '+width+' '+route+' missing heading');
+      }
+    }
+  }
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await evaluate("location.hash='home'");
+  await retry(async()=>assert.equal(await evaluate("document.querySelector('#navigation [aria-current=page]').hash"),'#home'));
+  await capture('mobile-persian');
+  await click('[data-action=open-personal]');
+  await send('Page.navigate',{url:origin+'/?check=offline#calendar'});
+  await retry(async()=>assert.equal(await evaluate("document.querySelector('h1')?.textContent"),'Calendar'));
+  const manifest=await send('Page.getAppManifest');
+  assert.equal(JSON.parse(manifest.data).display,'standalone');
+  const eligibility=await send('Page.getInstallabilityErrors');
+  assert.deepEqual(eligibility.installabilityErrors,[]);
+  console.log('Chrome reported no app installability errors. Standalone installation UI was not exercised.');
   await send('Network.enable');
   await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
   await send('Page.reload');

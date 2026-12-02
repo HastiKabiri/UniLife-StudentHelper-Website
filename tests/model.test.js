@@ -107,3 +107,23 @@ test('daily habit streak tolerates duplicate dates and today not yet checked in'
   assert.equal(habitStreak(['2026-12-01','2026-11-30','2026-11-30'],'2026-12-02'),2);
   assert.equal(habitStreak(['2026-11-30'],'2026-12-02'),0);
 });
+
+test('GPA rejects non-finite scales, non-finite credits and null scores',()=>{
+  assert.throws(()=>parseScale('80='+'9'.repeat(400)+'\n0=0'));
+  const scale=parseScale('80=4\n0=0');
+  const rows=[{id:'a',score:null,credits:2},{id:'b',score:90,credits:Infinity},{id:'c',score:85,credits:3}];
+  assert.deepEqual(gpa(rows,scale),{value:4,credits:3,points:12});
+});
+
+test('PWA publishes correctly sized PNG icons and uses standalone display',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const manifest=JSON.parse(await readFile(new URL('../manifest.webmanifest',import.meta.url),'utf8'));
+  assert.equal(manifest.display,'standalone');
+  assert.equal(manifest.start_url,'/');
+  assert.deepEqual(manifest.icons.map(icon=>icon.sizes),['192x192','512x512']);
+  for (const icon of manifest.icons) {
+    const png=await readFile(new URL('..'+icon.src,import.meta.url));
+    assert.equal(png.toString('hex',0,8),'89504e470d0a1a0a');
+    assert.equal(png.readUInt32BE(16)+'x'+png.readUInt32BE(20),icon.sizes);
+  }
+});

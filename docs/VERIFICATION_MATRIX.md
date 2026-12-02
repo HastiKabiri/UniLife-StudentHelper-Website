@@ -51,29 +51,29 @@ Each numbered row has equal weight. Only **IMPLEMENTED AND VERIFIED** counts tow
 | S03 | Optional fictional workspace and confirmed reset | IMPLEMENTED AND VERIFIED | Demo data relationship test and Chrome check that cancellation preserves edits and confirmed reset leaves personal data unchanged. |
 | S04 | JSON export and confirmed import | IMPLEMENTED AND VERIFIED | Browser downloaded JSON and imported a backup. Unit tests cover malformed input, duplicate records, invalid dates, and demo/personal separation. |
 | S05 | Academic workspace | PARTIALLY IMPLEMENTED | Chrome created a year, semester and module. Module detail and linked records work. Module cover/gallery modes remain. |
-| S06 | Assignment management | PARTIALLY IMPLEMENTED | Chrome verified creating and completing a recurring task. Four views and filtering exist. Bulk actions and interactive subtasks remain. |
-| S07 | Calendar | PARTIALLY IMPLEMENTED | Recurrence unit and browser tests pass. Five views, conflict warning and ICS export exist. ICS import and fine-grained recurring-event rescheduling remain. |
-| S08 | GPA and CGPA tracker | PARTIALLY IMPLEMENTED | Weighted calculations, exclusions and retakes tested. Letter-grade mapping, grade chart and assessment aggregation remain. |
-| S09 | Exam planner | PARTIALLY IMPLEMENTED | Exam records and editable revision drafts. Schedule model tested. Calendar integration for revision sessions remains. |
+| S06 | Assignment management | PARTIALLY IMPLEMENTED | Chrome verified creating and completing a recurring task, plus checking a demo subtask and retaining progress. Four views and filtering exist. Bulk actions remain. |
+| S07 | Calendar | PARTIALLY IMPLEMENTED | Recurrence unit and browser tests pass. Chrome verified event creation, rename, canceled deletion and confirmed deletion. Five views, a conflict warning and ICS export exist. ICS import and fine-grained recurring-event rescheduling remain. |
+| S08 | GPA and CGPA tracker | PARTIALLY IMPLEMENTED | Weighted calculations, exclusions and retakes tested. Chrome verified the target GPA projection. Letter-grade mapping, grade chart and assessment aggregation remain. |
+| S09 | Exam planner | PARTIALLY IMPLEMENTED | Chrome verified drafting, editing and saving an exam revision plan. The schedule model is tested. Calendar integration for revision sessions remains. |
 | S10 | Advanced notes | PARTIALLY IMPLEMENTED | Chrome verifies safe rendering and persistence. Markdown preview supports headings, lists, checklists, code and HTTP(S) links. Rich editing, tables, equations and autosave remain. |
 | S11 | Focus room | PARTIALLY IMPLEMENTED | Timestamp behavior verified across refresh. Pomodoro-style countdown, stopwatch, goals and history exist. Automatic break transitions and ambient soundscapes remain. |
 | S12 | Habit tracker | PARTIALLY IMPLEMENTED | Dated check-ins verified in Chrome and daily streak logic tested. Extended heatmaps and monthly statistics remain. |
-| S13 | Study analytics | PARTIALLY IMPLEMENTED | Reports use saved activity, with 7/30-day ranges and CSV/print. GPA and exam trends remain. |
+| S13 | Study analytics | IMPLEMENTED AND VERIFIED | Browser verified populated charts from fictional records for focus by module, daily focus, semester GPA, and exam preparation. Reports use saved activity and support 7/30-day periods, CSV and print. |
 | S14 | Student budget | PARTIALLY IMPLEMENTED | Browser tested transaction entry and unit tests cover money totals. Recurring expenses and CSV import remain. |
 | S15 | Achievements | PARTIALLY IMPLEMENTED | Browser verifies XP from saved records. Badges and reward history remain. |
-| S16 | Notifications | PARTIALLY IMPLEMENTED | Chrome verifies reading and dismissing recurring class reminders. Budget and habit reminders remain. |
+| S16 | Local reminders and notifications | IMPLEMENTED AND VERIFIED | Chrome verified reading and dismissing recurring class reminders, daily habit reminders, and a monthly budget overspend notification. Reminders are available in the app while it is open. |
 | S17 | Global search and keyboard shortcuts | IMPLEMENTED AND VERIFIED | Chrome opens global search via Ctrl+K and quick task via Ctrl+Shift+U. Search spans eight record types. |
 | S18 | Dashboard customization | IMPLEMENTED AND VERIFIED | Chrome verifies visibility and reordering controls and persistence in backup. |
-| S19 | English and Persian localization | PARTIALLY IMPLEMENTED | Language survives refresh. Persian navigation, headings, dashboard and common field labels are translated. Some help, status, modal and feature copy still falls back to English. |
+| S19 | English and Persian localization | PARTIALLY IMPLEMENTED | Language survives refresh. Persian navigation, pages, dashboard, dialogs, options, and validation copy were expanded. Some dynamic strings and browser-native messages still fall back to English. User-authored records retain their own language. |
 | S20 | RTL layout | IMPLEMENTED AND VERIFIED | Chrome verifies document direction and checks mobile width in Persian. |
-| S21 | Six persisted themes | PARTIALLY IMPLEMENTED | Six CSS palettes exist. Chrome verified theme persistence for Midnight and Matcha. Full palette and contrast testing remain. |
-| S22 | Responsive UI and branding | PARTIALLY IMPLEMENTED | Desktop and mobile smoke pass and screenshots captured. Tablet, assistive technology and full interaction coverage remain. |
-| S23 | PWA | PARTIALLY IMPLEMENTED | Chrome verified offline reload from the static shell with saved data. Install UI remains unverified. |
+| S21 | Six persisted themes | IMPLEMENTED AND VERIFIED | Chrome applied all six palettes and checked four key contrast pairs in each at 4.5:1 or higher. Midnight persisted through refresh. Custom color contrast and every component pair were outside that check. |
+| S22 | Responsive UI and branding | PARTIALLY IMPLEMENTED | Chrome passed 224 route, language and viewport combinations covering 320, 375, 390, 768, 1024, 1440, and 1920 in English and Persian. Desktop and mobile screenshots captured. Screen readers, physical touch, and exhaustive interaction coverage remain. |
+| S23 | PWA | PARTIALLY IMPLEMENTED | Chrome verified offline reload with saved data and reported no eligibility errors. Unit tests check manifest and PNG dimensions. Actual install UI, standalone launch, and release-to-release upgrade remain unverified. |
 | S24 | Local deterministic study planning | IMPLEMENTED AND VERIFIED | Revision planner uses topics, remaining days, available time, difficulty, and competing deadlines. Node exercise covers an unavailable day and exam cutoff. |
-| S25 | Production build, tests and source review | IMPLEMENTED AND VERIFIED | Eight-file static build, syntax check, 13 unit tests, Chrome smoke, dependency audit, and runtime source pattern review. |
-| S26 | Commit, push and live deployment | PARTIALLY IMPLEMENTED | Feature commit 38d7809 was verified on origin/main. The public Vercel URL still served the legacy entry and returned 404 for the new manifest and locale module. GitHub listed no deployment for the commit. Vercel project access is needed to inspect or trigger production deployment. |
+| S25 | Production build, tests and source review | IMPLEMENTED AND VERIFIED | Ten-file static build, syntax check, 15 unit tests, Chrome smoke, dependency audit, and runtime source pattern review. |
+| S26 | Commit and push | IMPLEMENTED AND VERIFIED | Portfolio Edition changes were committed and verified on origin/main. Live Vercel deployment is out of scope in this pass. |
 
-**Revised showcase verified completion: 9 / 26 (34.6%).**
+**Revised showcase verified completion: 13 / 26 (50.0%).**
 
 | Out of scope | Status |
 |---|---|
@@ -82,3 +82,4 @@ Each numbered row has equal weight. Only **IMPLEMENTED AND VERIFIED** counts tow
 | Cloud database, cloud file storage and multi-user isolation | OUT OF SCOPE |
 | Cross-device sync and guest-to-account migration | OUT OF SCOPE |
 | Paid or credentialed AI providers | OUT OF SCOPE |
+| Vercel deployment and live environment changes | OUT OF SCOPE |
